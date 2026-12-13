@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireless coverage analysis</title>
+<meta name="claude:search" content="A project website for a university wireless communications study comparing 900 MHz and 3.5 GHz cellular coverage under free-space, log-distance and log-normal shadowing models. Visitors probe a live 2D coverage map, build a link budget, explore path loss curves, run Monte Carlo and shadowing sweeps, estimate how many cell sites an area needs, and read results, validation, conclusions and anticipated questions. Deep navy hero with a glowing heat map, white sections, red and blue accents, and a keyboard presentation mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1020);--ink:light-dark(#0d1526,#e8ecf5);--mute:light-dark(#55607a,#9aa6bf);--rule:light-dark(#e3e7ef,#232b3f);--soft:light-dark(#f3f6fb,#111a2e);--card:light-dark(#ffffff,#0f172b);--navy:light-dark(#0a1630,#060c1c);--red:light-dark(#d62839,#ff5d6a);--blue:light-dark(#1d5fd1,#6aa6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Sora,Manrope,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0 0 .5em;letter-spacing:-.015em}
+h2{font-size:clamp(30px,3.6vw,46px)}h3{font-size:20px;line-height:1.3}
+p{margin:0 0 1em}a{color:var(--blue)}img{max-width:100%;display:block}
+.band{padding-block:clamp(48px,6.5vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;color:var(--mute);max-width:64ch}
+.kicker{font-size:15px;color:var(--red);font-weight:700;margin-bottom:12px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer;font-weight:600;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--blue)}
+button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+select{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--red);height:40px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{padding:11px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{font-weight:700;background:var(--soft);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto}
+label.sl{font-size:14px;color:var(--mute);display:block;font-weight:600}
+label.sl output{color:var(--ink);float:right}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:18px}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.eq{background:var(--soft);border-radius:14px;padding:14px 16px;margin:14px 0;overflow-x:auto;font-size:17px}
+.eq small{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--navy) 94%,transparent);backdrop-filter:blur(10px);color:#fff;padding-inline:max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.08)}
+nav.top .wrap{display:flex;align-items:center;gap:18px;min-height:62px}
+nav.top .brand{display:flex;align-items:center;gap:10px;font:600 16px Sora,sans-serif;text-decoration:none;color:#fff;flex:none}
+nav.top .brand img{width:34px;height:34px;border-radius:50%;background:#fff}
+nav.top .scroll{display:flex;gap:2px;margin-left:auto}
+nav.top .scroll a{color:#b9c4da;text-decoration:none;font-size:14.5px;font-weight:600;padding:10px 10px;border-radius:999px}
+nav.top .scroll a:hover,nav.top .scroll a.on{color:#fff;background:rgba(255,255,255,.1)}
+#present{flex:none;background:var(--red);border-color:var(--red);color:#fff;min-height:40px}
+@media(max-width:1380px){nav.top .brand span{display:none}}
+#pill{position:fixed;right:16px;bottom:16px;z-index:30;background:var(--navy);color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;display:none;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+body.pres #pill{display:block}
+</style>
+<nav class="top" aria-label="Sections"><div class="wrap">
+  <a class="brand" href="#top"><img src="img/du-logo.png" alt="Delta University logo"><span>ECE 441 Project</span></a>
+  <div class="scroll" id="navl">
+    <a href="#question">Question</a><a href="#models">Models</a><a href="#budget">Link budget</a><a href="#pathloss">Path loss</a><a href="#setup">Setup</a><a href="#results">Results</a><a href="#lab">Lab</a><a href="#planning">Planning</a><a href="#validation">Validation</a><a href="#conclusions">Conclusions</a><a href="#faq">Q&amp;A</a><a href="#team">Team</a>
+  </div>
+  <button id="present" aria-pressed="false">Present</button>
+</div></nav>
+<div id="pill" aria-live="polite">Use ← → to move between sections</div>
+
+<style>
+.hero{background:radial-gradient(1200px 600px at 75% 30%,#173a74 0%,transparent 60%),var(--navy);color:#fff;padding:clamp(32px,5vw,72px) max(5vw,16px) clamp(40px,5.5vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,64px);align-items:center}
+@media(max-width:940px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero .course{font-size:14.5px;color:#9fb0cf;font-weight:600;margin-bottom:16px}
+.hero h1{font-size:clamp(36px,4.6vw,56px);font-weight:700;line-height:1.04;margin-bottom:20px}
+.hero .lede{color:#c3cee3}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.facts div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px}
+.facts b{display:block;font:700 clamp(21px,2.1vw,28px)/1.05 Sora,sans-serif;color:#ff7a85;white-space:nowrap}
+.facts span{font-size:13.5px;color:#b9c4da;line-height:1.4;display:block;margin-top:8px}
+.hero .meta{font-size:13.5px;color:#9fb0cf;margin-top:26px}
+.mapc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.cv{position:relative;aspect-ratio:1;width:100%;border-radius:14px;overflow:hidden;background:#081438;cursor:crosshair}
+.cv canvas{width:100%;height:100%;display:block}
+#tip{position:absolute;pointer-events:none;background:rgba(6,12,28,.88);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:13px;line-height:1.45;padding:8px 10px;border-radius:10px;display:none;white-space:nowrap}
+.mapc .legend{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9fb0cf;margin:10px 2px 0}
+.mapc .legend i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#081438,#0b4f8a,#28aabe,#f5d75a,#eb7828,#c1121f,#6e0014)}
+.hc{display:grid;gap:10px;margin-top:12px}
+.hc button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#fff}
+.hc button[aria-pressed=true]{background:#2f6fe0;border-color:#2f6fe0}
+.hc label.sl{color:#9fb0cf}.hc label.sl output{color:#fff}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+.ro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ro div{background:rgba(255,255,255,.06);border-radius:12px;padding:10px}
+.ro b{display:block;font:600 20px/1.1 Sora,sans-serif}
+.ro span{font-size:12.5px;color:#9fb0cf;line-height:1.3;display:block;margin-top:4px}
+.mapc .note{color:#8e9dba}
+</style>
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <p class="course">ECE 441 · Wireless and Mobile Communications · Simulation-based research</p>
+    <h1>How far does a cell really reach at 900 MHz and 3.5 GHz?</h1>
+    <p class="lede">We model a single base station with free-space, log-distance and log-normal shadowing propagation, then measure received power, coverage probability and reliable cell radius — validated against ITU-R P.525 and a 20,000-trial Monte Carlo simulation.</p>
+    <div class="facts">
+      <div><b class="num">11.80 dB</b><span>extra path loss at 3.5 GHz, at every distance</span></div>
+      <div><b class="num">≈ 2×</b><span>urban cell radius at 900 MHz versus 3.5 GHz</span></div>
+      <div><b class="num">+60 dB</b><span>loss from free space to indoor at 1 km</span></div>
+    </div>
+    <p class="meta">Faculty of Engineering, Delta University for Science and Technology · Communications and Electronics Engineering Department · Instructor: Dr. Walid Ali Mohamed Raslan</p>
+  </div>
+  <figure class="mapc" style="margin:0">
+    <div class="cv" id="cvw"><canvas id="map" aria-label="Live 2D received power map; hover or tap to probe"></canvas><div id="tip"></div></div>
+    <div class="legend"><span class="num">−150 dBm</span><i></i><span class="num">−30 dBm</span></div>
+    <div class="hc">
+      <div class="seg" role="group" aria-label="Carrier frequency" id="fseg"><button data-f="900e6" aria-pressed="true">900 MHz</button><button data-f="3.5e9" aria-pressed="false">3.5 GHz</button></div>
+      <div class="seg" role="group" aria-label="Environment" id="eseg"></div>
+      <div class="row2">
+        <label class="sl" for="sig">Shadowing σ <output id="sigo">8 dB</output><input type="range" id="sig" min="0" max="12" step="1" value="8"></label>
+        <label class="sl" for="pt">Transmit power <output id="pto">30 dBm</output><input type="range" id="pt" min="20" max="46" step="1" value="30"></label>
+      </div>
+      <div class="seg"><button id="corr" aria-pressed="false">Correlated shadowing</button><button id="reseed">New random draw</button></div>
+      <div class="ro">
+        <div><b class="num" id="r50">–</b><span>mean cell edge</span></div>
+        <div><b class="num" id="r90">–</b><span>90 % reliable edge</span></div>
+        <div><b class="num" id="area">–</b><span>of the 5 × 5 km map covered</span></div>
+      </div>
+    </div>
+    <p class="note">Live simulation of Eqs. (2)–(4) in your browser: 250 × 250 cells, one shadowing draw each. Hover or tap the map to probe a location. White pixels trace −100 dBm; the dashed ring is the mean cell edge.</p>
+  </figure>
+</div></header>
+
+<style>
+.q .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:900px){.q .wrap{grid-template-columns:minmax(0,1fr)}}
+.q blockquote{margin:0;font:600 clamp(24px,2.7vw,34px)/1.22 Sora,sans-serif;letter-spacing:-.01em}
+.obj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:480px){.obj{grid-template-columns:minmax(0,1fr)}}
+.obj div{background:var(--soft);border-radius:18px;padding:18px}
+.obj svg{width:34px;height:34px;display:block;margin-bottom:10px}
+.obj h3{margin-bottom:6px}.obj p{font-size:15.5px;color:var(--mute);margin:0}
+</style>
+<section class="band q" id="question"><div class="wrap">
+  <div><p class="kicker">Research question</p><blockquote>How do carrier frequency, environment severity and random shadowing change signal strength, reliable cell radius and network planning?</blockquote></div>
+  <div class="obj">
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M2 17c3-8 6-8 9 0s6 8 9 0 6-8 9 0" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Frequency</h3><p>Quantify the path-loss difference between 900 MHz and 3.5 GHz.</p></div>
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="4" y="14" width="7" height="16" rx="1.5" fill="var(--blue)"/><rect x="14" y="6" width="7" height="24" rx="1.5" fill="var(--blue)" opacity=".7"/><rect x="24" y="18" width="7" height="12" rx="1.5" fill="var(--blue)" opacity=".45"/></svg><h3>Environment</h3><p>Measure how the path-loss exponent n changes received power.</p></div>
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 28C9 28 11 5 17 5s8 23 14 23" fill="none" stroke="var(--red)" stroke-width="2.5"/></svg><h3>Shadowing</h3><p>Evaluate how log-normal shadowing changes coverage probability and cell-edge reliability.</p></div>
+    <div><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="M11 17l4 4 8-9" fill="none" stroke="var(--blue)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Validation</h3><p>Check analytical coverage against Monte Carlo and the theoretical FSPL result.</p></div>
+  </div>
+</div></section>
+
+<style>
+#models{background:var(--soft)}
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+@media(max-width:900px){.models{grid-template-columns:minmax(0,1fr)}}
+.models .card p{font-size:15.5px;color:var(--mute);margin:0}
+.models .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.models .eq{background:var(--soft)}
+.eqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:900px){.eqs{grid-template-columns:minmax(0,1fr)}}
+.sym{font-size:14.5px;color:var(--mute);margin-top:14px}
+</style>
+<section class="band" id="models"><div class="wrap">
+  <p class="kicker">Technical background</p>
+  <h2>From ideal propagation to a probability of coverage</h2>
+  <p class="lede">Free space gives the baseline, the log-distance model adds the environment, and shadowing adds randomness — so coverage stops being a yes/no answer and becomes a probability.</p>
+  <div class="models">
+    <article class="card"><span class="tag">Baseline</span><h3>Free-space path loss</h3>
+      <div class="eq"><small>Eq. (1) · ITU-R P.525-5</small>$$PL_{FS}(d)=20\log_{10}\!\left(\frac{4\pi d f}{c}\right)$$</div>
+      <p>Spherical spreading on a line-of-sight path: +20 dB per decade of distance and +20·log₁₀ of the frequency ratio.</p></article>
+    <article class="card"><span class="tag">Environment</span><h3>Log-distance model</h3>
+      <div class="eq"><small>Eq. (2) · close-in, d₀ = 1 m</small>$$PL(d)=PL(d_0)+10\,n\log_{10}\!\frac{d}{d_0}$$</div>
+      <p>The exponent n replaces the free-space 2: 2.0 free space, 3.0 suburban, 3.5 urban, 4.0 indoor.</p></article>
+    <article class="card"><span class="tag">Randomness</span><h3>Log-normal shadowing</h3>
+      <div class="eq"><small>Eq. (3) · Gaussian in dB</small>$$PL_{tot}=PL_{mean}+X_\sigma,\;X_\sigma\sim\mathcal N(0,\sigma^2)$$</div>
+      <p>Clutter adds a slow random term with zero mean and standard deviation σ: two users at the same distance can see very different power.</p></article>
+  </div>
+  <div class="eqs">
+    <div class="card"><h3>Link budget and coverage</h3>
+      <div class="eq"><small>Eq. (4) · received power, dBm</small>$$P_r=P_t+G_t+G_r-PL_{tot}$$</div>
+      <div class="eq"><small>Eq. (5) · analytical coverage</small>$$P_{cov}(d)=\Phi\!\left(\frac{P_{r,mean}(d)-P_{min}}{\sigma}\right)$$</div></div>
+    <div class="card"><h3>Outage and Monte Carlo</h3>
+      <div class="eq"><small>Eq. (6) · outage</small>$$P_{out}(d)=1-P_{cov}(d)$$</div>
+      <div class="eq"><small>Eq. (7) · Monte Carlo, N = 20,000</small>$$P_{cov,MC}(d)=\frac1N\sum_{k=1}^{N}\mathbb I\big(P_r^{(k)}\ge P_{min}\big)$$</div></div>
+  </div>
+  <p class="sym">Φ is the standard normal CDF, 𝕀 the indicator function, c = 3×10⁸ m/s. Frequency penalty between the bands: 20·log₁₀(3500/900) = 11.80 dB.</p>
+</div></section>
+
+<style>
+.bud{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,3.5vw,48px);margin-top:26px;align-items:start}
+@media(max-width:900px){.bud{grid-template-columns:minmax(0,1fr)}}
+.bud .ctl{display:grid;gap:12px}
+.wf{display:grid;gap:8px;margin-top:4px}
+.wf .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.8em;gap:12px;align-items:center;font-size:14.5px}
+@media(max-width:520px){.wf .r{grid-template-columns:6.5em minmax(0,1fr) 6.2em;font-size:13px}.axis span:nth-child(n+2):nth-child(-n+4){display:none}}
+.wf .t{position:relative;height:26px;background:var(--soft);border-radius:8px}
+.wf .t i{position:absolute;top:3px;bottom:3px;border-radius:6px}
+.wf .t .sens{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.wf .v{text-align:right;font-weight:700;white-space:nowrap}
+.wf .tot{font-weight:700}
+.verdict{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
+.verdict div{flex:1 1 180px;background:var(--soft);border-radius:16px;padding:14px 16px}
+.verdict b{display:block;font:700 28px/1.05 Sora,sans-serif}
+.verdict span{font-size:13.5px;color:var(--mute)}
+.good{color:var(--blue)}.bad{color:var(--red)}
+.axis{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-left:calc(9.5em + 12px);margin-right:calc(6.8em + 12px)}
+@media(max-width:520px){.axis{margin-left:calc(6.5em + 12px);margin-right:calc(6.2em + 12px)}}
+</style>
+<section class="band" id="budget"><div class="wrap">
+  <p class="kicker">Link budget studio</p>
+  <h2>Does the link close? Build the budget term by term</h2>
+  <p class="lede">Each bar adds or removes decibels on the way from the transmitter to the phone. The black line is the −100 dBm receiver sensitivity; the last bar must end to its right.</p>
+  <div class="bud">
+    <div class="ctl card">
+      <label class="sl" for="bd">Distance <output id="bdo">500 m</output><input type="range" id="bd" min="0" max="1000" step="1" value="580"></label>
+      <div class="seg" role="group" aria-label="Frequency" id="bfs"><button data-f="900e6" aria-pressed="true">900 MHz</button><button data-f="3.5e9" aria-pressed="false">3.5 GHz</button></div>
+      <select id="benv" aria-label="Environment"></select>
+      <div class="row2">
+        <label class="sl" for="bpt">Pt <output id="bpto">30 dBm</output><input type="range" id="bpt" min="20" max="46" value="30"></label>
+        <label class="sl" for="bgt">Gt (array gain) <output id="bgto">0 dBi</output><input type="range" id="bgt" min="0" max="24" value="0"></label>
+      </div>
+      <label class="sl" for="brel">Target reliability <output id="brelo">90 %</output><input type="range" id="brel" min="50" max="99" value="90"></label>
+      <p class="note">Gt models beamforming: an N-element array gives about 10·log₁₀N dB, so 16 elements ≈ 12 dB — roughly what 3.5 GHz needs to cancel its 11.80 dB penalty.</p>
+    </div>
+    <div class="card">
+      <div class="wf" id="wf"></div>
+      <div class="axis num"><span>−160 dBm</span><span>−100</span><span>−40</span><span>+20</span><span>+60 dBm</span></div>
+      <div class="verdict">
+        <div><b class="num" id="bmg">–</b><span id="bmgl">margin over sensitivity</span></div>
+        <div><b class="num" id="bpc">–</b><span>coverage probability at this distance</span></div>
+        <div><b class="num" id="bgap">–</b><span>extra gain 3.5 GHz needs to match 900 MHz</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#pathloss{background:var(--soft)}
+.plg{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,3fr);gap:clamp(20px,3vw,40px);margin-top:26px}
+@media(max-width:900px){.plg{grid-template-columns:minmax(0,1fr)}}
+.chart svg{width:100%;height:400px;display:block;touch-action:pan-y}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.side{display:grid;gap:16px;align-content:start}
+.side h3{font-size:16px;margin:0 0 8px}
+#plread{font-size:14.5px}
+#plread div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--rule)}
+#plread i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+</style>
+<section class="band" id="pathloss"><div class="wrap">
+  <p class="kicker">Path loss explorer</p>
+  <h2>Distance, frequency and environment on one log scale</h2>
+  <p class="lede">On a logarithmic distance axis every model is a straight line: its slope is 10·n dB per decade, and the gap between the two frequencies is a constant offset. Move across the chart to read values.</p>
+  <div class="plg">
+    <div class="card chart"><svg id="pl" role="img" aria-label="Path loss versus distance on a log axis"></svg></div>
+    <div class="side">
+      <div><h3>Frequencies</h3><div class="chips" id="plf"><button data-f="900e6" aria-pressed="true">900 MHz</button><button data-f="3.5e9" aria-pressed="true">3.5 GHz</button></div></div>
+      <div><h3>Environments</h3><div class="chips" id="ple"></div></div>
+      <div class="card"><h3 id="pld">At 1 km</h3><div id="plread"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:20px}
+@media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr)}}
+.sysfig{width:100%;height:auto;display:block}
+.assume{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.assume li{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15.5px}
+.assume b{font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:40px 0 10px;counter-reset:s}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px;position:relative}
+.steps b{font:600 17px Sora,sans-serif;display:block}
+.steps span{font-size:14.5px;color:var(--mute);line-height:1.45;display:block;margin-top:4px}
+.steps .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;font-weight:700;margin-bottom:10px}
+.tables{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:36px}
+@media(max-width:900px){.tables{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="setup"><div class="wrap">
+  <p class="kicker">System model and reproducibility</p>
+  <h2>One base station, one user, a controlled comparison</h2>
+  <div class="setup">
+    <svg class="sysfig" viewBox="0 0 560 260" role="img" aria-label="Downlink from base station to mobile user">
+      <defs><linearGradient id="sky" x1="0" x2="1"><stop offset="0" stop-color="#1d5fd1" stop-opacity=".16"/><stop offset="1" stop-color="#d62839" stop-opacity=".08"/></linearGradient>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--ink)"/></marker></defs>
+      <rect width="560" height="260" rx="20" fill="url(#sky)"/>
+      <line x1="20" y1="212" x2="540" y2="212" stroke="var(--mute)" stroke-width="1.5"/>
+      <g fill="none" stroke="var(--blue)" stroke-width="2" opacity=".6"><path d="M112 72 a40 40 0 0 1 0 50"/><path d="M128 58 a60 60 0 0 1 0 78"/><path d="M146 44 a80 80 0 0 1 0 106"/></g>
+      <path d="M84 212 L96 72 L108 212 Z" fill="var(--ink)" opacity=".85"/><path d="M89 156 H103 M91 124 H101" stroke="var(--bg)" stroke-width="2"/>
+      <rect x="88" y="58" width="16" height="22" rx="3" fill="var(--red)"/>
+      <text x="96" y="238" text-anchor="middle" font-size="14" fill="var(--ink)" font-family="Manrope,sans-serif" font-weight="700">Base station (0, 0)</text>
+      <text x="96" y="40" text-anchor="middle" font-size="13" fill="var(--mute)" font-family="Manrope,sans-serif">Pt = 30 dBm, Gt = 0 dBi</text>
+      <rect x="268" y="150" width="54" height="62" rx="3" fill="var(--mute)" opacity=".3"/><rect x="328" y="126" width="40" height="86" rx="3" fill="var(--mute)" opacity=".45"/>
+      <path d="M108 82 Q300 60 452 164" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 6"/>
+      <text x="300" y="58" text-anchor="middle" font-size="14" fill="var(--red)" font-family="Manrope,sans-serif" font-weight="700">PL(d) + shadowing Xσ</text>
+      <rect x="444" y="166" width="22" height="40" rx="5" fill="var(--ink)"/><rect x="448" y="171" width="14" height="26" rx="2" fill="var(--blue)"/>
+      <text x="455" y="238" text-anchor="middle" font-size="14" fill="var(--ink)" font-family="Manrope,sans-serif" font-weight="700">Mobile UE at d</text>
+      <text x="455" y="150" text-anchor="middle" font-size="13" fill="var(--mute)" font-family="Manrope,sans-serif">covered if Pr ≥ −100 dBm</text>
+      <path d="M108 196 H440" stroke="var(--ink)" stroke-width="1" marker-end="url(#ah)"/>
+      <text x="274" y="190" text-anchor="middle" font-size="13" fill="var(--ink)" font-family="Manrope,sans-serif">d = 10 m … 5 km</text>
+    </svg>
+    <ul class="assume">
+      <li><b>Controlled comparison.</b> Same Pt and antenna gains at both frequencies, so only propagation differs.</li>
+      <li><b>Large-scale only.</b> Path loss and slow fading; fast fading, interference (SINR), handover and beamforming are out of scope.</li>
+      <li><b>Independent shadowing.</b> Zero-mean Gaussian samples in dB at every distance point and grid cell.</li>
+      <li><b>Environment parameters.</b> n = 2.0 to 4.0 and σ = 0 to 10 dB, literature-representative values.</li>
+    </ul>
+  </div>
+  <div class="steps">
+    <div><span class="n">1</span><b>Distances</b><span>150 points, 10 m to 5 km</span></div>
+    <div><span class="n">2</span><b>Path loss</b><span>Eqs. (1) and (2) at 900 MHz and 3.5 GHz</span></div>
+    <div><span class="n">3</span><b>Link budget</b><span>Pr from Eq. (4) with shadowing Eq. (3)</span></div>
+    <div><span class="n">4</span><b>Coverage</b><span>Analytical Eq. (5) and Monte Carlo Eq. (7)</span></div>
+    <div><span class="n">5</span><b>Outputs</b><span>5 figures, CSV export, ITU check</span></div>
+  </div>
+  <p class="sym">Python 3.14 with NumPy, SciPy, Matplotlib and Pandas (<code>wireless_coverage.py</code>). Fixed seed 42 makes every run reproducible. The 2D map uses a 250 × 250 grid over 5 km × 5 km; an added sweep varies σ through 0, 4, 8 and 10 dB at 900 MHz urban.</p>
+  <div class="tables">
+    <div class="scroll"><h3>Simulation parameters</h3>
+      <table class="stack"><thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead><tbody>
+        <tr><td>Carrier frequencies</td><td>900 MHz, 3.5 GHz</td><td>sub-1 GHz / 5G NR mid-band</td></tr>
+        <tr><td>Transmit power</td><td>30 dBm</td><td>1 W</td></tr>
+        <tr><td>Antenna gains Gt, Gr</td><td>0 / 0 dBi</td><td>isotropic</td></tr>
+        <tr><td>Receiver sensitivity</td><td>−100 dBm</td><td>Pmin</td></tr>
+        <tr><td>Reference distance d₀</td><td>1 m</td><td>close-in</td></tr>
+        <tr><td>Distance range</td><td>10 to 5,000 m</td><td>150 points</td></tr>
+        <tr><td>Monte Carlo trials</td><td>20,000</td><td>per distance</td></tr>
+        <tr><td>Random seed</td><td>42</td><td>fixed</td></tr>
+      </tbody></table></div>
+    <div class="scroll"><h3>Environments</h3>
+      <table class="stack"><thead><tr><th>Environment</th><th>n</th><th>σ</th><th>Character</th></tr></thead><tbody>
+        <tr><td>Free space</td><td class="num">2.0</td><td class="num">0 dB</td><td>Unobstructed line of sight</td></tr>
+        <tr><td>Suburban</td><td class="num">3.0</td><td class="num">4 dB</td><td>Low-rise residential, trees, clutter</td></tr>
+        <tr><td>Urban</td><td class="num">3.5</td><td class="num">8 dB</td><td>Dense buildings, heavy shadowing</td></tr>
+        <tr><td>Indoor</td><td class="num">4.0</td><td class="num">10 dB</td><td>Walls, floors, severe attenuation</td></tr>
+      </tbody></table></div>
+  </div>
+</div></section>
+
+<style>
+#results{background:var(--navy);color:#fff}
+#results .lede{color:#b9c4da}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:26px 0 20px}
+.tabs button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#fff}
+.tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.rv{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(20px,3.5vw,48px);align-items:center}
+@media(max-width:900px){.rv{grid-template-columns:minmax(0,1fr)}}
+.rv figure{margin:0;background:#fff;border-radius:18px;padding:12px}
+.rv figcaption{font-size:13px;color:#4a5160;padding:8px 6px 2px}
+.rv .big{font:700 clamp(36px,4.4vw,54px)/1 Sora,sans-serif;color:#ff7a85;margin-bottom:10px}
+.rv h3{font-size:22px;color:#fff}
+.rv ul{padding-left:18px;margin:12px 0;color:#d3dcec}.rv li{margin-bottom:6px;font-size:15.5px}
+.rv .why{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;font-size:15px;color:#c3cee3}
+.rv .why b{color:#fff}
+</style>
+<section class="band" id="results"><div class="wrap">
+  <p class="kicker" style="color:#ff7a85">Results and discussion</p>
+  <h2>Five experiments, five findings</h2>
+  <p class="lede">Original figures from our Python simulation.</p>
+  <div class="tabs" role="tablist" id="rtabs"></div>
+  <div class="rv" id="rview"></div>
+</div></section>
+
+<style>
+.sum .wrap>.scroll{margin-top:20px}
+.cbar{display:flex;align-items:center;gap:8px}.cbar i{height:8px;border-radius:4px;display:block;flex:none}
+</style>
+<section class="band sum" id="summary"><div class="wrap">
+  <p class="kicker">Quantitative summary</p>
+  <h2>Urban coverage collapses between 200 m and 1 km</h2>
+  <p class="lede">n = 3.5, σ = 8 dB, Pt = 30 dBm, Gt = Gr = 0 dBi, Pmin = −100 dBm.</p>
+  <div class="scroll"><table class="stack num"><thead><tr><th>Distance</th><th>FSPL 900 MHz</th><th>FSPL 3.5 GHz</th><th>Urban Pr 900 MHz</th><th>Urban Pr 3.5 GHz</th><th>Coverage 900 MHz</th><th>Coverage 3.5 GHz</th></tr></thead><tbody id="sumb"></tbody></table></div>
+</div></section>
+
+<style>
+#lab{background:var(--soft)}
+.labg{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(20px,3vw,40px);margin-top:20px}
+@media(max-width:900px){.labg{grid-template-columns:minmax(0,1fr)}}
+.chart.lab svg{height:380px}
+.panel{display:grid;gap:14px;align-content:start}
+.stat{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px 16px}
+.stat b{font:700 30px/1.05 Sora,sans-serif;display:block}
+.stat span{font-size:13.5px;color:var(--mute)}
+.fm{margin-top:26px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.fm{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:10px;margin-top:6px}
+.bars .r{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.8em;gap:10px;align-items:center;font-size:14px}
+.bars .t{height:18px;background:var(--soft);border-radius:6px;overflow:hidden;position:relative}
+.bars .t i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bars .t i.m{opacity:.28}
+</style>
+<section class="band" id="lab"><div class="wrap">
+  <p class="kicker">Interactive lab</p>
+  <h2>Run the Monte Carlo yourself</h2>
+  <p class="lede">Lines are the analytical coverage of Eq. (5); dots are a fresh Monte Carlo estimate of Eq. (7) computed in your browser. Switch to the σ sweep to repeat our added shadowing experiment.</p>
+  <div class="labg">
+    <div class="card chart lab"><svg id="cov" role="img" aria-label="Coverage probability versus distance"></svg></div>
+    <div class="panel">
+      <div class="seg" role="group" aria-label="Chart" id="lmode"><button data-m="mc" aria-pressed="true">Analytical vs MC</button><button data-m="sw" aria-pressed="false">σ sweep</button></div>
+      <div class="seg" role="group" aria-label="Lab environment" id="lseg"></div>
+      <label class="sl" for="lsig">Shadowing σ <output id="lsigo">8 dB</output><input type="range" id="lsig" min="1" max="12" step="1" value="8"></label>
+      <label class="sl" for="ln">Trials per distance<select id="ln" style="margin-top:4px"><option value="200">200</option><option value="2000">2,000</option><option value="20000" selected>20,000 (as in the report)</option></select></label>
+      <button id="run">Run Monte Carlo again</button>
+      <div class="stat"><b class="num" id="dev">–</b><span id="devl">largest gap, Monte Carlo vs analytical, over 40 distances × 2 bands</span></div>
+    </div>
+  </div>
+  <div class="fm">
+    <div class="card"><h3>Fade margin</h3><p style="font-size:15px;color:var(--mute)">Margin = z·σ with z = Φ⁻¹(reliability). Here σ follows the lab setting.</p>
+      <label class="sl" for="rel">Cell-edge reliability <output id="relo">90 %</output><input type="range" id="rel" min="50" max="99" step="1" value="90"></label>
+      <div class="stat" style="margin-top:8px"><b class="num" id="fmv">–</b><span id="fmz">fade margin</span></div></div>
+    <div class="card"><h3>Planned radius, mean versus reliable</h3><div class="bars" id="bars"></div>
+      <p class="note">Pale: radius where mean power reaches −100 dBm. Solid: radius after the fade margin. Pt = 30 dBm, 0 dBi antennas.</p></div>
+  </div>
+</div></section>
+
+<style>
+.plan{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}
+@media(max-width:900px){.plan{grid-template-columns:minmax(0,1fr)}}
+.hexes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.hexes{grid-template-columns:minmax(0,1fr)}}
+.hexes figure{margin:0}
+.hexes svg{width:100%;height:auto;display:block;border-radius:14px;background:var(--soft)}
+.hexes figcaption{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:14px;color:var(--mute)}
+.hexes figcaption b{font:700 26px Sora,sans-serif;color:var(--ink)}
+.pres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:560px){.pres{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="planning"><div class="wrap">
+  <p class="kicker">Network planning</p>
+  <h2>What the radius means in steel and concrete: number of sites</h2>
+  <p class="lede">A hexagonal cell of radius R covers 2.6·R². Shrinking R by half multiplies the number of base stations by four — this is why 3.5 GHz rollouts need either dense sites or large antenna arrays.</p>
+  <div class="plan">
+    <div class="card" style="display:grid;gap:12px">
+      <select id="penv" aria-label="Environment"></select>
+      <label class="sl" for="parea">Service area <output id="pareao">25 km²</output><input type="range" id="parea" min="1" max="200" value="25"></label>
+      <label class="sl" for="prel">Cell-edge reliability <output id="prelo">90 %</output><input type="range" id="prel" min="50" max="99" value="90"></label>
+      <label class="sl" for="pg">Extra gain at 3.5 GHz <output id="pgo">0 dB</output><input type="range" id="pg" min="0" max="24" value="0"></label>
+      <p class="note">Single-cell, noise-limited estimate: interference, sectorisation and capacity limits would raise the count further.</p>
+    </div>
+    <div>
+      <div class="hexes">
+        <figure><svg id="hx1" viewBox="0 0 300 200" role="img" aria-label="Hexagonal cells at 900 MHz over a 3 by 2 km block"></svg><figcaption><span>900 MHz · <span id="hr1"></span></span><b class="num" id="hn1">–</b></figcaption></figure>
+        <figure><svg id="hx2" viewBox="0 0 300 200" role="img" aria-label="Hexagonal cells at 3.5 GHz over a 3 by 2 km block"></svg><figcaption><span>3.5 GHz · <span id="hr2"></span></span><b class="num" id="hn2">–</b></figcaption></figure>
+      </div>
+      <p class="note">Both panels show the same 3 km × 2 km block, drawn to scale. Large numbers are sites needed for the whole service area.</p>
+      <div class="pres"><div class="stat"><b class="num" id="pratio">–</b><span>more sites at 3.5 GHz</span></div><div class="stat"><b class="num" id="pmatch">–</b><span>gain that makes 3.5 GHz match 900 MHz</span></div><div class="stat"><b class="num" id="pcell">–</b><span>area per 900 MHz cell</span></div></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#validation{background:var(--soft)}
+.val{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:24px}
+@media(max-width:900px){.val{grid-template-columns:minmax(0,1fr)}}
+.pass{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);font-size:13.5px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:12px}
+.val .big{font:700 clamp(30px,3.4vw,42px)/1.05 Sora,sans-serif;color:var(--red);margin:8px 0}
+.val p{color:var(--mute);font-size:15.5px}
+</style>
+<section class="band" id="validation"><div class="wrap">
+  <p class="kicker">Model verification and validation</p>
+  <h2>Two independent checks, both passed</h2>
+  <div class="val">
+    <article class="card"><span class="pass">✓ Test 1 · exact match</span><h3>Against ITU-R P.525-5</h3>
+      <div class="eq">$$32.44+20\log_{10}(900)+20\log_{10}(1)=91.53\ \text{dB}$$</div>
+      <p>At d = 1 km and f = 900 MHz the simulation outputs 91.53 dB. The theoretical offset 20·log₁₀(3500/900) = 11.80 dB matches the simulated difference at all 150 distances.</p></article>
+    <article class="card"><span class="pass">✓ Test 2 · under 1 %</span><h3>Analytical versus Monte Carlo</h3>
+      <div class="big num">0.72 % · 0.77 %</div>
+      <p>Maximum absolute deviation over all 150 points at 900 MHz and 3.5 GHz, with N = 20,000 trials per point — confirming unbiased random generation and a correct link-budget implementation.</p></article>
+  </div>
+</div></section>
+
+<style>
+.conc{background:var(--navy);color:#fff}
+.conc .kicker{color:#ff7a85}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:900px){.cg{grid-template-columns:minmax(0,1fr)}}
+.cg div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px}
+.cg b{display:block;font:700 clamp(30px,3.4vw,42px)/1.05 Sora,sans-serif;color:#ff7a85;margin-bottom:10px}
+.cg h3{color:#fff}.cg p{color:#c3cee3;font-size:15.5px;margin:0}
+.fw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:900px){.fw{grid-template-columns:minmax(0,1fr)}}
+.fw div{border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px}
+.fw h3{color:#fff}.fw ul{margin:0;padding-left:18px;color:#c3cee3}.fw li{margin-bottom:6px}
+</style>
+<section class="band conc" id="conclusions"><div class="wrap">
+  <p class="kicker">Conclusions and recommendations</p>
+  <h2>Plan with margins, layer the bands</h2>
+  <div class="cg">
+    <div><b class="num">11.80 dB</b><h3>Frequency costs coverage</h3><p>3.5 GHz adds a fixed loss over 900 MHz and sharply shrinks the urban cell radius at equal power and gains.</p></div>
+    <div><b class="num">60 dB</b><h3>Environment dominates</h3><p>Going from n = 2.0 to n = 4.0 adds 60 dB at 1 km — five times the frequency effect.</p></div>
+    <div><b class="num">10.3–13.2 dB</b><h3>Shadowing needs margin</h3><p>90 % to 95 % cell-edge reliability in urban (σ = 8 dB) needs this extra via EIRP, antenna gain or closer sites.</p></div>
+  </div>
+  <div class="fw">
+    <div><h3>Recommendations</h3><ul><li>Design to a reliability target with a fade margin, never to the mean.</li><li>Use sub-1 GHz for wide-area coverage and 3.5 GHz for capacity.</li><li>Densify with small cells or DAS in urban and indoor areas.</li></ul></div>
+    <div><h3>Limitations and future work</h3><ul><li>Spatially correlated 2D shadowing (previewed on the live map)</li><li>Multi-cell co-channel interference (SINR)</li><li>Small-scale Rayleigh / Rician fading</li><li>Interactive parameter-tuning dashboards for cell-radius estimation (this site is a first step)</li></ul></div>
+  </div>
+</div></section>
+
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:22px}
+@media(max-width:900px){.faq{grid-template-columns:minmax(0,1fr)}}
+details{background:var(--soft);border-radius:16px;padding:0 18px}
+summary{cursor:pointer;font:600 16.5px/1.4 Sora,sans-serif;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--red);flex:none}
+details[open] summary::after{content:"−"}
+details p{color:var(--mute);font-size:15.5px;margin:0 0 16px}
+.code{margin-top:40px}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+pre{background:#0b1226;color:#dbe4f5;border-radius:16px;padding:18px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+pre .k{color:#ff8a93}pre .c{color:#7f8db0}pre .s{color:#8fd1a8}
+</style>
+<section class="band" id="faq"><div class="wrap">
+  <p class="kicker">Anticipated questions</p>
+  <h2>Questions we prepared for</h2>
+  <div class="faq">
+    <details><summary>Why is the gap between 900 MHz and 3.5 GHz the same at every distance?</summary><p>In Eq. (1) frequency and distance enter as separate logarithmic terms, 20·log₁₀f and 20·log₁₀d. Changing f shifts the whole curve by 20·log₁₀(3500/900) = 11.80 dB without changing its slope.</p></details>
+    <details><summary>If waves don't weaken in air, why does higher frequency lose more?</summary><p>The free-space loss is defined between isotropic antennas. An isotropic receive antenna's effective aperture is λ²/4π, so at shorter wavelength it captures less power. Larger arrays recover that loss — the idea behind Massive MIMO.</p></details>
+    <details><summary>Why is shadowing Gaussian in dB?</summary><p>The signal passes many obstacles whose attenuations multiply. In dB the products become a sum of many random terms, which by the central limit theorem tends to a Gaussian — so the linear power is log-normal.</p></details>
+    <details><summary>Why use d₀ = 1 m as the reference distance?</summary><p>It is the close-in reference used in the literature: Eq. (2) is anchored to free space at 1 m, which is already in the far field at both bands (λ ≈ 0.33 m and 0.086 m), so only n describes the environment.</p></details>
+    <details><summary>Why do the analytical and Monte Carlo results agree so closely?</summary><p>Both use the same Gaussian model. With N = 20,000 trials the Monte Carlo standard error is at most √(0.25/N) ≈ 0.35 %, so a worst case of about 0.7 % over 150 points is expected — and the lab section reproduces it live.</p></details>
+    <details><summary>What does the 2D map leave out?</summary><p>Each grid cell gets an independent shadowing sample. Real shadowing is spatially correlated over tens of metres (e.g. Gudmundson's exponential model), producing larger coherent holes. The “Correlated shadowing” switch on the live map previews this future-work item.</p></details>
+    <details><summary>Why ignore fast fading and interference?</summary><p>The study targets large-scale coverage planning. Fast fading averages out over a few wavelengths and is handled by an extra margin; interference needs a multi-cell SINR model, listed as future work.</p></details>
+    <details><summary>So how does 5G at 3.5 GHz still achieve coverage?</summary><p>By recovering the 11.80 dB: beamforming gain from large arrays (16 elements ≈ 12 dB), denser sites, and pairing 3.5 GHz with a low band for coverage — the layered strategy our results recommend.</p></details>
+  </div>
+  <div class="code">
+    <div class="codehead"><h3 style="margin:0">The model core in a few lines of Python</h3><button id="copy">Copy code</button></div>
+    <pre id="code"><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">from</span> scipy.stats <span class="k">import</span> norm
+
+c, d0, Pt, Pmin = <span class="s">3e8</span>, <span class="s">1.0</span>, <span class="s">30.0</span>, <span class="s">-100.0</span>
+rng = np.random.default_rng(<span class="s">42</span>)
+d = np.linspace(<span class="s">10</span>, <span class="s">5000</span>, <span class="s">150</span>)
+
+<span class="k">def</span> fspl(d, f):                          <span class="c"># Eq. (1)</span>
+    <span class="k">return</span> <span class="s">20</span> * np.log10(<span class="s">4</span> * np.pi * d * f / c)
+
+<span class="k">def</span> log_distance(d, f, n):              <span class="c"># Eq. (2)</span>
+    <span class="k">return</span> fspl(d0, f) + <span class="s">10</span> * n * np.log10(d / d0)
+
+<span class="k">def</span> coverage(d, f, n, sigma, N=<span class="s">20_000</span>):
+    pr_mean = Pt - log_distance(d, f, n)    <span class="c"># Eq. (4), Gt = Gr = 0 dBi</span>
+    analytic = norm.cdf((pr_mean - Pmin) / sigma)            <span class="c"># Eq. (5)</span>
+    X = rng.normal(<span class="s">0</span>, sigma, size=(N, d.size))              <span class="c"># Eq. (3)</span>
+    monte_carlo = np.mean(pr_mean - X >= Pmin, axis=<span class="s">0</span>)    <span class="c"># Eq. (7)</span>
+    <span class="k">return</span> analytic, monte_carlo
+
+a, mc = coverage(d, <span class="s">900e6</span>, n=<span class="s">3.5</span>, sigma=<span class="s">8</span>)
+print(np.max(np.abs(a - mc)))             <span class="c"># below 1 %</span></pre>
+    <p class="note">A condensed sketch written to mirror Eqs. (1)–(7); the full simulation with figures and CSV export is in wireless_coverage.py.</p>
+  </div>
+</div></section>
+
+<style>
+#team{background:var(--soft)}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:900px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.team{grid-template-columns:minmax(0,1fr)}}
+.team div{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:18px}
+.team .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 16px Sora,sans-serif;color:#fff;margin-bottom:12px}
+.team b{display:block;font:600 16px/1.35 Sora,sans-serif}
+.team span{font-size:14px;color:var(--mute)}
+.refs{margin-top:16px;font-size:15px;color:var(--mute);padding-left:22px}
+.refs li{margin-bottom:6px}
+footer{background:var(--navy);color:#b9c4da;padding:28px max(5vw,16px);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+footer .logos{display:flex;gap:12px}
+footer img{width:48px;height:48px;border-radius:50%;background:#fff;padding:2px}
+</style>
+<section class="band" id="team"><div class="wrap">
+  <p class="kicker">Project team</p>
+  <h2>The people behind the simulation</h2>
+  <div class="team" id="teamg"></div>
+  <p style="margin-top:22px">Supervised by <b>Dr. Walid Ali Mohamed Raslan</b> · Communications and Electronics Engineering Department.</p>
+  <h3 style="margin-top:34px">References</h3>
+  <ol class="refs">
+    <li>ITU-R Recommendation P.525-5, “Calculation of free-space attenuation,” International Telecommunication Union, 2024.</li>
+    <li>T. S. Rappaport, <i>Wireless Communications: Principles and Practice</i>, 2nd ed., Prentice Hall, 2002.</li>
+    <li>A. Goldsmith, <i>Wireless Communications</i>, Cambridge University Press, 2005.</li>
+    <li>MathWorks Documentation, “Free Space Path Loss (fspl),” RF &amp; Wireless Communications Toolbox.</li>
+  </ol>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="logos"><img src="img/du-logo.png" alt="Delta University for Science and Technology"><img src="img/fe-logo.png" alt="Faculty of Engineering"></div>
+  <span>ECE 441 · Wireless Propagation and Cellular Coverage Analysis · Delta University for Science and Technology</span>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+try{renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true}],throwOnError:false})}catch(e){}
+
+/* ---------- model ---------- */
+const C=3e8,PMIN=-100;
+const ENV=[{name:'Free space',n:2,s:0,col:'#1d5fd1'},{name:'Suburban',n:3,s:4,col:'#2a9d8f'},{name:'Urban',n:3.5,s:8,col:'#e08a00'},{name:'Indoor',n:4,s:10,col:'#d62839'}];
+const pl0=f=>20*Math.log10(4*Math.PI*f/C);
+const PL=(d,f,n)=>pl0(f)+10*n*Math.log10(d);
+const prMean=(d,f,n,pt,g=0)=>pt+g-PL(d,f,n);
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function invPhi(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],pl=0.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+const pcov=(d,f,n,s,pt,g=0)=>{const m=prMean(d,f,n,pt,g)-PMIN;return s===0?(m>=0?1:0):Phi(m/s)};
+const radius=(f,n,pt,margin=0,g=0)=>10**((pt+g-PMIN-margin-pl0(f))/(10*n));
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const fmtM=m=>m>=100000?'> 100 km':m>=1000?(m/1000).toFixed(m>=10000?0:2)+' km':Math.round(m)+' m';
+const neg=s=>String(s).replace('-','−');
+const fix=(x,k=2)=>neg(x.toFixed(k));
+const press=(grp,b)=>{for(const x of grp.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b)};
+const fname=f=>f===900e6?'900 MHz':'3.5 GHz';
+
+/* ---------- live map ---------- */
+const st={f:900e6,env:2,sig:8,pt:30,corr:false,seed:42};
+const G=250,L=5000,cell=L/G;let noise=null,nkey='',PR=new Float32Array(G*G);
+function blur(a,R){const o=new Float32Array(a.length),w=2*R+1;
+ for(let y=0;y<G;y++)for(let x=0;x<G;x++){let s=0;for(let k=-R;k<=R;k++)s+=a[y*G+Math.min(G-1,Math.max(0,x+k))];o[y*G+x]=s/w}
+ const p=new Float32Array(a.length);for(let y=0;y<G;y++)for(let x=0;x<G;x++){let s=0;for(let k=-R;k<=R;k++)s+=o[Math.min(G-1,Math.max(0,y+k))*G+x];p[y*G+x]=s/w}return p}
+function getNoise(){const key=st.seed+'|'+st.corr;if(key===nkey)return noise;const r=rng(st.seed);let a=new Float32Array(G*G);for(let i=0;i<a.length;i++)a[i]=gauss(r);
+ if(st.corr){for(let k=0;k<3;k++)a=blur(a,3);let m=0,v=0;for(const x of a)m+=x;m/=a.length;for(const x of a)v+=(x-m)**2;const sd=Math.sqrt(v/a.length);for(let i=0;i<a.length;i++)a[i]=(a[i]-m)/sd}
+ noise=a;nkey=key;return a}
+const STOPS=[[-150,[8,20,56]],[-130,[11,79,138]],[-110,[40,170,190]],[-95,[245,215,90]],[-75,[235,120,40]],[-50,[193,18,31]],[-30,[110,0,20]]];
+function cmap(v){if(v<=STOPS[0][0])return STOPS[0][1];for(let i=1;i<STOPS.length;i++){if(v<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i],t=(v-a)/(b-a);return ca.map((c,j)=>c+(cb[j]-c)*t)}}return STOPS[STOPS.length-1][1]}
+const off=document.createElement('canvas');off.width=G;off.height=G;
+const map=$('#map');
+function drawMap(){
+ const e=ENV[st.env],n=e.n,sig=st.sig,f=st.f,pt=st.pt,nz=getNoise();
+ const img=off.getContext('2d').createImageData(G,G),px=img.data,mask=new Uint8Array(G*G);let cov=0;
+ for(let j=0;j<G;j++)for(let i=0;i<G;i++){const x=(i+.5)*cell-L/2,y=(j+.5)*cell-L/2,d=Math.max(10,Math.hypot(x,y)),k=j*G+i,pr=prMean(d,f,n,pt)-sig*nz[k];PR[k]=pr;if(pr>=PMIN){mask[k]=1;cov++}
+  const c=cmap(pr);px[4*k]=c[0];px[4*k+1]=c[1];px[4*k+2]=c[2];px[4*k+3]=255}
+ for(let j=0;j<G-1;j++)for(let i=0;i<G-1;i++){const k=j*G+i;if(mask[k]!==mask[k+1]||mask[k]!==mask[k+G]){const a=st.corr?.85:.45;for(let q=0;q<3;q++)px[4*k+q]+=(255-px[4*k+q])*a}}
+ off.getContext('2d').putImageData(img,0,0);
+ const dpr=window.devicePixelRatio||1,W=Math.round(map.clientWidth*dpr);if(!W)return;map.width=W;map.height=W;
+ const g=map.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(off,0,0,W,W);
+ const cx=W/2,R=radius(f,n,pt)/L*W;
+ g.setLineDash([8*dpr,6*dpr]);g.lineWidth=2*dpr;g.strokeStyle='rgba(255,255,255,.9)';if(R<W){g.beginPath();g.arc(cx,cx,R,0,7);g.stroke()}g.setLineDash([]);
+ g.fillStyle='#fff';g.strokeStyle='#0a1630';g.lineWidth=2*dpr;const s=11*dpr;g.beginPath();g.moveTo(cx,cx-s);g.lineTo(cx+s*.9,cx+s*.6);g.lineTo(cx-s*.9,cx+s*.6);g.closePath();g.fill();g.stroke();
+ g.font=`600 ${13*dpr}px Manrope, system-ui, sans-serif`;
+ const km=W/5,y0=W-18*dpr,x0=16*dpr;g.fillStyle='rgba(6,12,28,.72)';g.fillRect(x0-8*dpr,y0-24*dpr,km+16*dpr,34*dpr);g.fillStyle='#fff';g.fillRect(x0,y0,km,3*dpr);g.fillText('1 km',x0,y0-8*dpr);
+ const lab=`${fname(f)} · ${e.name} · n = ${n} · σ = ${sig} dB`;const tw=g.measureText(lab).width;g.fillStyle='rgba(6,12,28,.72)';g.fillRect(8*dpr,8*dpr,tw+16*dpr,26*dpr);g.fillStyle='#fff';g.fillText(lab,16*dpr,26*dpr);
+ $('#r50').textContent=fmtM(radius(f,n,pt));$('#r90').textContent=fmtM(radius(f,n,pt,1.2816*sig));$('#area').textContent=(cov/(G*G)*100).toFixed(1)+' %';
+}
+$('#eseg').innerHTML=ENV.map((e,i)=>`<button data-i="${i}" aria-pressed="${i===st.env}">${e.name}</button>`).join('');
+$('#eseg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;st.env=+b.dataset.i;st.sig=ENV[st.env].s;$('#sig').value=st.sig;$('#sigo').textContent=st.sig+' dB';press($('#eseg'),b);drawMap()});
+$('#fseg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;st.f=+b.dataset.f;press($('#fseg'),b);drawMap()});
+$('#sig').addEventListener('input',e=>{st.sig=+e.target.value;$('#sigo').textContent=st.sig+' dB';drawMap()});
+$('#pt').addEventListener('input',e=>{st.pt=+e.target.value;$('#pto').textContent=st.pt+' dBm';drawMap()});
+$('#corr').addEventListener('click',e=>{st.corr=!st.corr;e.currentTarget.setAttribute('aria-pressed',st.corr);drawMap()});
+$('#reseed').addEventListener('click',()=>{st.seed++;drawMap()});
+const tip=$('#tip'),cvw=$('#cvw');
+function probe(ev){const r=map.getBoundingClientRect(),u=(ev.clientX-r.left)/r.width,v=(ev.clientY-r.top)/r.height;if(u<0||u>1||v<0||v>1){tip.style.display='none';return}
+ const i=Math.min(G-1,Math.floor(u*G)),j=Math.min(G-1,Math.floor(v*G)),x=(i+.5)*cell-L/2,y=(j+.5)*cell-L/2,d=Math.max(10,Math.hypot(x,y)),pr=PR[j*G+i],ok=pr>=PMIN;
+ tip.innerHTML=`Distance ${fmtM(d)}<br>Pr ${fix(pr,1)} dBm<br><b style="color:${ok?'#7fd3a0':'#ff7a85'}">${ok?'Covered':'Outage'}</b> (${ok?'+':''}${fix(pr-PMIN,1)} dB)`;
+ tip.style.display='block';const px=u*r.width,py=v*r.height;tip.style.left=Math.min(px+14,r.width-tip.offsetWidth-6)+'px';tip.style.top=Math.max(6,py-tip.offsetHeight-10)+'px'}
+cvw.addEventListener('pointermove',probe);cvw.addEventListener('pointerdown',probe);cvw.addEventListener('pointerleave',()=>tip.style.display='none');
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(map);
+
+/* ---------- link budget ---------- */
+const bs={f:900e6};
+$('#benv').innerHTML=ENV.map((e,i)=>`<option value="${i}" ${i===2?'selected':''}>${e.name} · n = ${e.n}, σ = ${e.s} dB</option>`).join('');
+const sliderD=v=>10*10**(v/1000*Math.log10(500));
+function drawBudget(){
+ const d=sliderD(+$('#bd').value),e=ENV[+$('#benv').value],pt=+$('#bpt').value,gt=+$('#bgt').value,rel=+$('#brel').value/100,f=bs.f;
+ const pl=PL(d,f,e.n),fm=e.s?invPhi(rel)*e.s:0,prm=pt+gt-pl,plan=prm-fm;
+ $('#bdo').textContent=fmtM(d);$('#bpto').textContent=pt+' dBm';$('#bgto').textContent=gt+' dBi';$('#brelo').textContent=Math.round(rel*100)+' %';
+ const lo=-160,hi=60,X=v=>(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*100,sx=X(PMIN);
+ const rows=[['Transmit power',0,pt,'var(--blue)',pt],['Tx antenna gain',pt,pt+gt,'var(--blue)',gt],['Rx antenna gain',pt+gt,pt+gt,'var(--blue)',0],['Path loss',pt+gt,prm,'var(--red)',-pl],['Mean received',lo,prm,'var(--ink)',prm,1],['Fade margin',prm,plan,'#e08a00',-fm],['Planned level',lo,plan,plan>=PMIN?'var(--blue)':'var(--red)',plan,1]];
+ $('#wf').innerHTML=rows.map(([n,a,b,c,v,t])=>{const l=Math.min(X(a),X(b)),w=Math.max(.6,Math.abs(X(b)-X(a)));return `<div class="r ${t?'tot':''}"><span>${n}</span><span class="t"><i style="left:${l}%;width:${w}%;background:${c}"></i><span class="sens" style="left:${sx}%"></span></span><span class="v num">${t?fix(v,1)+' dBm':(v>=0?'+':'')+fix(v,1)+' dB'}</span></div>`}).join('');
+ const m=plan-PMIN;$('#bmg').textContent=(m>=0?'+':'')+fix(m,1)+' dB';$('#bmg').className='num '+(m>=0?'good':'bad');$('#bmgl').textContent=m>=0?`link closes at ${Math.round(rel*100)} % reliability`:`link fails at ${Math.round(rel*100)} % reliability`;
+ $('#bpc').textContent=(pcov(d,f,e.n,e.s,pt,gt)*100).toFixed(1)+' %';
+ $('#bgap').textContent=f===3.5e9?(gt>=11.8?'✓ ':'')+fix(Math.max(0,11.80-gt),2)+' dB':'11.80 dB';
+}
+$('#bfs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;bs.f=+b.dataset.f;press($('#bfs'),b);drawBudget()});
+for(const id of ['#bd','#bpt','#bgt','#brel'])$(id).addEventListener('input',drawBudget);$('#benv').addEventListener('change',drawBudget);
+drawBudget();
+
+/* ---------- path loss explorer ---------- */
+const pls={f:new Set([900e6,3.5e9]),e:new Set([0,1,2,3]),hd:1000};
+$('#ple').innerHTML=ENV.map((e,i)=>`<button data-i="${i}" aria-pressed="true">${e.name}</button>`).join('');
+$('#plf').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const f=+b.dataset.f;pls.f.has(f)?pls.f.delete(f):pls.f.add(f);b.setAttribute('aria-pressed',pls.f.has(f));drawPL()});
+$('#ple').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.i;pls.e.has(i)?pls.e.delete(i):pls.e.add(i);b.setAttribute('aria-pressed',pls.e.has(i));drawPL()});
+const plsvg=$('#pl');
+function drawPL(){const W=plsvg.clientWidth,H=plsvg.clientHeight;if(!W)return;const m={l:52,r:W<520?74:118,t:14,b:42},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const X=d=>m.l+(Math.log10(d)-1)/(Math.log10(5000)-1)*iw,Y=v=>m.t+(1-(v-40)/(200-40))*ih;let h='';
+ for(let v=40;v<=200;v+=20)h+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12.5" fill="var(--mute)">${v}</text>`;
+ for(const d of [10,30,100,300,1000,3000,5000])h+=`<line x1="${X(d)}" x2="${X(d)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--rule)" stroke-dasharray="3 4"/><text x="${X(d)}" y="${H-m.b+18}" text-anchor="middle" font-size="12.5" fill="var(--mute)">${d>=1000?d/1000+' km':d+' m'}</text>`;
+ h+=`<text x="${m.l}" y="${H-4}" font-size="12.5" fill="var(--mute)">Distance (log scale) · path loss in dB</text>`;
+ const ser=[];for(const i of [...pls.e].sort())for(const f of [...pls.f].sort())ser.push({i,f,col:ENV[i].col,dash:f===3.5e9?'7 5':'',name:`${ENV[i].name} ${fname(f)}`});
+ const ends=[];for(const s of ser){h+=`<line x1="${X(10)}" y1="${Y(PL(10,s.f,ENV[s.i].n))}" x2="${X(5000)}" y2="${Y(PL(5000,s.f,ENV[s.i].n))}" stroke="${s.col}" stroke-width="2.6" stroke-dasharray="${s.dash}" stroke-linecap="round"/>`;ends.push({y:Y(PL(5000,s.f,ENV[s.i].n)),s})}
+ ends.sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<15)ends[k].y=ends[k-1].y+15;
+ for(const e of ends)h+=`<text x="${m.l+iw+6}" y="${e.y+4}" font-size="12" font-weight="700" fill="${e.s.col}">${W<520?ENV[e.s.i].name.split(' ')[0]:ENV[e.s.i].name}${e.s.f===3.5e9?' 3.5G':' 0.9G'}</text>`;
+ const hx=X(pls.hd);h+=`<line x1="${hx}" x2="${hx}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-width="1.2"/>`;
+ for(const s of ser)h+=`<circle cx="${hx}" cy="${Y(PL(pls.hd,s.f,ENV[s.i].n))}" r="4.5" fill="var(--card)" stroke="${s.col}" stroke-width="2"/>`;
+ h+=`<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="plhit"/>`;
+ plsvg.innerHTML=h;
+ $('#pld').textContent='At '+fmtM(pls.hd);
+ $('#plread').innerHTML=ser.length?ser.map(s=>`<div><span><i style="background:${s.col}"></i>${s.name}</span><b class="num">${PL(pls.hd,s.f,ENV[s.i].n).toFixed(2)} dB</b></div>`).join(''):'<div>Pick at least one line.</div>';
+ plsvg._m={m,iw};
+}
+plsvg.addEventListener('pointermove',ev=>{const o=plsvg._m;if(!o)return;const r=plsvg.getBoundingClientRect(),t=(ev.clientX-r.left-o.m.l)/o.iw;if(t<0||t>1)return;pls.hd=10**(1+t*(Math.log10(5000)-1));drawPL()});
+const plRO=new ResizeObserver(drawPL);plRO.observe(plsvg);
+
+/* ---------- results tabs ---------- */
+const RES=[
+ {t:'Frequency',img:'img/fig1-fspl.png',cap:'Figure 1 · Free-space path loss versus distance for 0.9 GHz and 3.5 GHz.',big:'+11.80 dB',h:'3.5 GHz loses a constant 11.80 dB more than 900 MHz',li:['1 km: 91.53 dB versus 103.32 dB','5 km: 105.51 dB versus 117.30 dB','The gap equals 20·log₁₀(3500/900) at every distance'],why:'higher frequency needs more antenna gain (Massive MIMO) or smaller cells for equal coverage.'},
+ {t:'Environment',img:'img/fig2-env.png',cap:'Figure 2 · Log-distance path loss at 900 MHz across free space, suburban, urban and indoor.',big:'+60 dB',h:'Clutter dominates spreading',li:['1 km: 91.53 free space, 121.53 suburban, 136.53 urban, 151.53 dB indoor','Nearly 74 dB gap at 5 km (105.51 versus 179.49 dB)','Only the exponent n changes between the curves'],why:'dense urban and indoor sites need microcells, picocells or a distributed antenna system.'},
+ {t:'Shadowing',img:'img/fig3-shadow.png',cap:'Figure 3 · Received power at 900 MHz, urban (n = 3.5, σ = 8 dB), against −100 dBm sensitivity.',big:'≈ 650 m',h:'Mean power crosses −100 dBm — but the mean is not enough',li:['Power swings ±15 to ±20 dB around the mean','Coverage holes inside 650 m, reception pockets beyond 1 km','Fade margin at σ = 8 dB: +10.3 dB for 90 %, +13.2 dB for 95 %'],why:'never design to the mean alone; budget a fade margin.'},
+ {t:'Coverage',img:'img/fig4-coverage.png',cap:'Figure 4 · Analytical vs. Monte Carlo (N = 20,000) coverage probability, urban.',big:'69 % vs 17 %',h:'At 500 m, 900 MHz covers four times as many locations',li:['500 m: 69.19 % at 900 MHz vs 16.52 % at 3.5 GHz','1 km: 20.73 % vs 1.10 %','Monte Carlo sits on the analytical curve over the whole range'],why:'operators layer sub-1 GHz for coverage and 3.5 GHz for capacity.'},
+ {t:'2D map',img:'img/fig5-map.jpg',cap:'Figure 5 · 2D received power map, 900 MHz urban, 5 km × 5 km, with the −100 dBm contour.',big:'Not a circle',h:'Shadowing breaks the ideal cell boundary into patches',li:['Near the base station: −30 to −75 dBm','Edge zone: −90 to −105 dBm','Deep outage: −120 to −150 dBm'],why:'real cell edges are patchy and non-uniform — probe the live map at the top.'}];
+$('#rtabs').innerHTML=RES.map((r,i)=>`<button role="tab" data-i="${i}" aria-pressed="${i===0}">Result ${i+1} · ${r.t}</button>`).join('');
+function showRes(i){const r=RES[i];$('#rview').innerHTML=`<figure><img src="${r.img}" alt="${r.cap}" ${i===4?'width="1872" height="1560"':'width="2132" height="1196"'}><figcaption>${r.cap}</figcaption></figure><div><div class="big num">${r.big}</div><h3>${r.h}</h3><ul>${r.li.map(x=>`<li>${x}</li>`).join('')}</ul><p class="why"><b>So what:</b> ${r.why}</p></div>`}
+$('#rtabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;press($('#rtabs'),b);showRes(+b.dataset.i)});
+showRes(0);for(const r of RES){const im=new Image();im.src=r.img}
+
+/* ---------- summary table ---------- */
+{const pc=p=>{const v=p*100;return(v>=99.995?'99.99':v.toFixed(2))+' %'};
+ $('#sumb').innerHTML=[100,200,500,1000,2000,5000].map(d=>{const bar=(c,col)=>`<span class="cbar"><i style="width:${Math.max(2,c*60)}px;background:${col}"></i>${pc(c)}</span>`;
+  return `<tr><td>${d.toLocaleString('en')} m</td><td>${fix(PL(d,900e6,2))} dB</td><td>${fix(PL(d,3.5e9,2))} dB</td><td>${fix(prMean(d,900e6,3.5,30))} dBm</td><td>${fix(prMean(d,3.5e9,3.5,30))} dBm</td><td>${bar(pcov(d,900e6,3.5,8,30),'var(--blue)')}</td><td>${bar(pcov(d,3.5e9,3.5,8,30),'var(--red)')}</td></tr>`}).join('')}
+
+/* ---------- lab ---------- */
+const lab={env:2,sig:8,N:20000,seed:42,mc:null,mode:'mc'};
+$('#lseg').innerHTML=ENV.slice(1).map((e,i)=>`<button data-i="${i+1}" aria-pressed="${i+1===lab.env}">${e.name}</button>`).join('');
+const DX=Array.from({length:40},(_,i)=>50+i*(2950/39));
+function runMC(){const r=rng(lab.seed),n=ENV[lab.env].n,out={};let dev=0;
+ for(const f of [900e6,3.5e9]){out[f]=DX.map(d=>{const m=prMean(d,f,n,30);let c=0;for(let k=0;k<lab.N;k++)if(m-lab.sig*gauss(r)>=PMIN)c++;const p=c/lab.N;dev=Math.max(dev,Math.abs(p-pcov(d,f,n,lab.sig,30)));return p})}
+ lab.mc=out;$('#dev').textContent=(dev*100).toFixed(2)+' %'}
+const svg=$('#cov');
+function drawCov(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const m={l:50,r:16,t:14,b:42},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const X=d=>m.l+(d/3000)*iw,Y=p=>m.t+(1-p)*ih;let h='';
+ for(const p of [0,.25,.5,.75,1])h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(p)+4}" text-anchor="end" font-size="12.5" fill="var(--mute)">${p*100}%</text>`;
+ for(const d of [0,500,1000,1500,2000,2500,3000])h+=`<text x="${X(d)}" y="${H-m.b+18}" text-anchor="middle" font-size="12.5" fill="var(--mute)">${d===0?'0':d>=1000?(d/1000)+' km':d+' m'}</text>`;
+ h+=`<text x="${m.l}" y="${H-4}" font-size="12.5" fill="var(--mute)">Distance from base station</text>`;
+ const path=fn=>{let p='';for(let d=10;d<=3000;d+=10)p+=(d===10?'M':'L')+X(d).toFixed(1)+' '+Y(fn(d)).toFixed(1);return p};
+ if(lab.mode==='mc'){const n=ENV[lab.env].n;
+  for(const[f,col,name,dy] of [[900e6,'var(--blue)','900 MHz',-12],[3.5e9,'var(--red)','3.5 GHz',22]]){h+=`<path d="${path(d=>pcov(d,f,n,lab.sig,30))}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
+   if(lab.mc)h+=lab.mc[f].map((v,i)=>`<circle cx="${X(DX[i])}" cy="${Y(v)}" r="3.6" fill="var(--card)" stroke="${col}" stroke-width="1.8"/>`).join('');
+   const r50=radius(f,n,30);if(r50<2700)h+=`<text x="${Math.min(X(r50)+10,W-m.r-80)}" y="${Y(.5)+dy}" font-size="14" font-weight="700" fill="${col}">${name}</text>`}}
+ else{const cols=['#1d5fd1','#2a9d8f','#e08a00','#d62839'];[0,4,8,10].forEach((s,k)=>{h+=`<path d="${path(d=>pcov(d,900e6,3.5,s,30))}" fill="none" stroke="${cols[k]}" stroke-width="2.6"/>`;
+   const d0=[560,330,240,190][k],yy=pcov(d0,900e6,3.5,s,30);h+=`<text x="${X(900+k*330)}" y="${Y(.88-k*.11)}" font-size="13.5" font-weight="700" fill="${cols[k]}">σ = ${s} dB</text>`});
+  h+=`<text x="${m.l+iw}" y="${m.t+12}" text-anchor="end" font-size="12.5" fill="var(--mute)">900 MHz · urban n = 3.5</text>`}
+ svg.innerHTML=h}
+const covRO=new ResizeObserver(drawCov);covRO.observe(svg);
+function drawFM(){const rel=+$('#rel').value/100,z=invPhi(rel),mg=z*lab.sig,n=ENV[lab.env].n;
+ $('#relo').textContent=Math.round(rel*100)+' %';$('#fmv').textContent='+'+mg.toFixed(1)+' dB';$('#fmz').textContent=`z = ${z.toFixed(3)} · σ = ${lab.sig} dB · ${ENV[lab.env].name}`;
+ const rows=[[900e6,'900 MHz','var(--blue)'],[3.5e9,'3.5 GHz','var(--red)']].map(([f,nm,c])=>({nm,c,m:radius(f,n,30),r:radius(f,n,30,mg)}));const mx=Math.max(...rows.map(r=>r.m));
+ $('#bars').innerHTML=rows.map(r=>`<div class="r"><span>${r.nm} mean</span><span class="t"><i class="m" style="width:${r.m/mx*100}%;background:${r.c}"></i></span><span class="num">${fmtM(r.m)}</span></div><div class="r"><span><b>${r.nm} ${Math.round(rel*100)} %</b></span><span class="t"><i style="width:${r.r/mx*100}%;background:${r.c}"></i></span><span class="num"><b>${fmtM(r.r)}</b></span></div>`).join('')}
+function labAll(){if(lab.mode==='mc')runMC();drawCov();drawFM()}
+$('#lmode').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;lab.mode=b.dataset.m;press($('#lmode'),b);const sw=lab.mode==='sw';for(const id of ['#lseg','#run'])$(id).style.opacity=sw?.4:1;$('#dev').textContent=sw?'−':$('#dev').textContent;$('#devl').textContent=sw?'σ = 0 gives a hard edge at about 650 m; larger σ spreads it into a slope':'largest gap, Monte Carlo vs analytical, over 40 distances × 2 bands';labAll()});
+$('#lseg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;lab.env=+b.dataset.i;lab.sig=ENV[lab.env].s;$('#lsig').value=lab.sig;$('#lsigo').textContent=lab.sig+' dB';press($('#lseg'),b);labAll()});
+$('#lsig').addEventListener('input',e=>{lab.sig=+e.target.value;$('#lsigo').textContent=lab.sig+' dB';labAll()});
+$('#ln').addEventListener('change',e=>{lab.N=+e.target.value;labAll()});
+$('#run').addEventListener('click',()=>{lab.seed++;labAll()});
+$('#rel').addEventListener('input',drawFM);
+labAll();
+
+/* ---------- planning ---------- */
+$('#penv').innerHTML=ENV.slice(1).map((e,i)=>`<option value="${i+1}" ${i+1===2?'selected':''}>${e.name} · n = ${e.n}, σ = ${e.s} dB</option>`).join('');
+function hexSVG(R){const s=100/1000,r=R*s,w=Math.sqrt(3)*r,vs=1.5*r;let p='';
+ if(r<2.2){return `<rect width="300" height="200" fill="var(--red)" opacity=".18"/><text x="150" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">cells too small to draw</text>`}
+ if(r>400)return `<rect width="300" height="200" fill="var(--blue)" opacity=".15"/><text x="150" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">one cell covers it all</text>`;
+ let cnt=0;for(let row=-1;row*vs<200+r;row++){const off=row%2?w/2:0;for(let x=-w;x<300+w;x+=w){const cx=x+off,cy=row*vs;let pts='';for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-30);pts+=(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)+' '}
+   p+=`<polygon points="${pts}"/>`;if(r>5)p+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.min(2.4,r/4)}"/>`;cnt++}}
+ return `<g fill="none" stroke="currentColor" stroke-width="${r>8?1:.6}" opacity=".9">${p}</g>`}
+function drawPlan(){const e=ENV[+$('#penv').value],A=+$('#parea').value,rel=+$('#prel').value/100,g=+$('#pg').value,mg=invPhi(rel)*e.s;
+ $('#pareao').textContent=A+' km²';$('#prelo').textContent=Math.round(rel*100)+' %';$('#pgo').textContent=g+' dB';
+ const R1=radius(900e6,e.n,30,mg),R2=radius(3.5e9,e.n,30,mg,g),hex=R=>2.598*R*R/1e6,n1=Math.ceil(A/hex(R1)),n2=Math.ceil(A/hex(R2));
+ const h1=$('#hx1'),h2=$('#hx2');h1.style.color='var(--blue)';h2.style.color='var(--red)';
+ h1.innerHTML=hexSVG(R1);h2.innerHTML=hexSVG(R2);
+ $('#hr1').textContent='R = '+fmtM(R1);$('#hr2').textContent='R = '+fmtM(R2);
+ $('#hn1').textContent=n1.toLocaleString('en')+' sites';$('#hn2').textContent=n2.toLocaleString('en')+' sites';
+ $('#pratio').textContent=(n2/n1).toFixed(1)+'×';$('#pmatch').textContent=g>=11.8?'reached':'+'+fix(11.80-g,1)+' dB';$('#pcell').textContent=hex(R1).toFixed(2)+' km²'}
+for(const id of ['#parea','#prel','#pg'])$(id).addEventListener('input',drawPlan);$('#penv').addEventListener('change',drawPlan);
+drawPlan();
+
+/* ---------- team ---------- */
+const TEAM=[['Moustafa Ibrahim Abouelazm Khalifa','1221107','#1d5fd1'],['Abdulrahman Mohammed Abdulrazek','1221381','#d62839'],['Mohammed Mohammed Elagami','1221066','#2a9d8f'],['Mennatullah Mohamed Abdalmonem Mohamed','1221252','#e08a00']];
+$('#teamg').innerHTML=TEAM.map(([n,id,c])=>`<div><span class="av" style="background:${c}">${n.split(' ').slice(0,2).map(w=>w[0]).join('')}</span><b>${n}</b><span class="num">${id}</span></div>`).join('');
+
+/* ---------- copy ---------- */
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#code').innerText);b.textContent='Copied'}catch(err){const r=document.createRange();r.selectNodeContents($('#code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected — press Ctrl+C'}setTimeout(()=>b.textContent='Copy code',2200)});
+
+/* ---------- presentation mode + nav highlight ---------- */
+const SECS=['top','question','models','budget','pathloss','setup','results','summary','lab','planning','validation','conclusions','faq','team'].map(id=>document.getElementById(id));
+const cur=()=>{let k=0;SECS.forEach((s,i)=>{if(s.getBoundingClientRect().top<=90)k=i});return k};
+const go=k=>{k=Math.max(0,Math.min(SECS.length-1,k));SECS[k].scrollIntoView({behavior:'smooth'});$('#pill').textContent=`${k+1} / ${SECS.length} · ← → to move`};
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(!document.body.classList.contains('pres'))return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur()+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur()-1)}});
+$('#present').addEventListener('click',async e=>{const on=!document.body.classList.contains('pres');document.body.classList.toggle('pres',on);e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Exit':'Present';
+ try{if(on&&!document.fullscreenElement)await document.documentElement.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(err){}
+ if(on)$('#pill').textContent=`${cur()+1} / ${SECS.length} · ← → to move`});
+const links=$$('#navl a');const navIO=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){for(const a of links)a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id)}},{rootMargin:'-40% 0px -55% 0px'});
+SECS.forEach(s=>navIO.observe(s));
+}
+</script>
+</body>
+</html>
