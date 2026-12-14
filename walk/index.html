@@ -452,19 +452,19 @@ function tone(seq){try{const ac=tour.ac;if(!ac)return;let t=ac.currentTime+0.05;
 let VOICES=[];
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function pickVoices(){const stat=$('#tstat');if(!('speechSynthesis' in window)){stat.textContent='هذا المتصفح لا يدعم الصوت، لذلك سيظهر الكلام مكتوباً فقط.';return}
- const sc=v=>(/natural|online|neural/i.test(v.name)?3:0)+(/shakir|hamed|majed|maged|naayf|fahed|omar|taim|moaz|rami|bassel|jamal|tarik|hamdan|saleh/i.test(v.name)?2:0)+(/ar[-_](SA|EG|AE)/i.test(v.lang)?1:0);
+ const sc=v=>(/ar[-_]SA/i.test(v.lang)?5:/ar[-_]EG/i.test(v.lang)?0:2)+(/natural|online|neural/i.test(v.name)?3:0)+(/hamed|majed|maged|naayf|fahed|omar|taim|moaz|rami|bassel|jamal|tarik|hamdan|saleh/i.test(v.name)?1:0);
  VOICES=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));
- const sel=$('#tvoice');let keep=sel.value;if(!keep){try{keep=localStorage.getItem('walkVoice')||''}catch(e){}}
+ const sel=$('#tvoice');let keep=sel.value;if(!keep){try{keep=localStorage.getItem('walkVoiceMSA')||''}catch(e){}}
  sel.innerHTML=VOICES.map(v=>`<option value="${escH(v.name)}">${escH(v.name)} · ${escH(v.lang)}</option>`).join('')+`<option value="__none">بدون صوت · نص مكتوب فقط</option>`;
  if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;
- stat.textContent=VOICES.length?'الصوت جاهز.':'لا يوجد صوت عربي على هذا الجهاز، لذلك سيظهر كلام علي مكتوباً فقط. للحصول على صوت طبيعي افتح الموقع من متصفح Microsoft Edge.'}
+ stat.textContent=VOICES.length?('الصوت جاهز: '+(voiceSel()?voiceSel().name:'')+(/ar[-_]EG/i.test(voiceSel()?.lang||'')?' (صوت مصري؛ يُفضَّل اختيار صوت ar-SA للنطق الفصيح)':'')):'لا يوجد صوت عربي على هذا الجهاز، لذلك سيظهر كلام علي مكتوباً فقط. للحصول على صوت طبيعي افتح الموقع من متصفح Microsoft Edge.'}
 const voiceSel=()=>{const n=$('#tvoice').value;if(n==='__none')return null;return VOICES.find(v=>v.name===n)||VOICES[0]||null};
 function showBub(t,bad){bub.textContent=t;bub.dir='rtl';bub.classList.add('ar');bub.classList.toggle('bad',!!bad)}
 function say(text,opt,done){let fin=false,i=0,timer=null;const parts=(opt.chop?text.split('…'):(text.match(/[^.!؟?]+[.!؟?]*/g)||[text])).map(x=>x.trim()).filter(Boolean);
  const v=tour.mute?null:voiceSel();const finish=()=>{if(fin)return;fin=true;clearInterval(timer);tour.finish=null;done()};tour.finish=finish;
  const next=()=>{if(fin)return;clearInterval(timer);if(i>=parts.length){finish();return}const p=parts[i++];showBub(opt.chop?p+'…':p,opt.bad||opt.chop);
   let ended=false,left;const go=()=>{if(ended)return;ended=true;clearInterval(timer);setTimeout(next,opt.chop?450:120)};
-  if(v){try{const u=new SpeechSynthesisUtterance(p);u.voice=v;u.lang=v.lang;u.rate=opt.chop?0.9:1;u.volume=opt.v||1;u.onend=go;u.onerror=go;speechSynthesis.speak(u);left=p.length*160+4000}catch(e){left=Math.max(1500,p.length*70)}}
+  if(v){try{const u=new SpeechSynthesisUtterance(p);u.voice=v;u.lang=v.lang;u.rate=opt.chop?0.85:0.95;u.volume=opt.v||1;u.onend=go;u.onerror=go;speechSynthesis.speak(u);left=p.length*160+4000}catch(e){left=Math.max(1500,p.length*70)}}
   else left=Math.max(1500,p.length*70);
   timer=setInterval(()=>{if(!tour.paused)left-=100;if(left<=0)go()},100)};
  try{speechSynthesis.cancel()}catch(e){}next()}
@@ -500,7 +500,7 @@ function syncFreq(){for(const x of $('#freq').querySelectorAll('button'))x.setAt
 $('#tourBtn').addEventListener('click',()=>{tour.on?stopTour():startTour()});
 $('#tnext').addEventListener('click',()=>{if(tour.finish){try{speechSynthesis.cancel()}catch(e){}tour.finish()}});
 $('#tmute').addEventListener('click',e=>{tour.mute=!tour.mute;e.currentTarget.setAttribute('aria-pressed',tour.mute);e.currentTarget.textContent=tour.mute?'تشغيل الصوت':'كتم الصوت';if(tour.mute){try{speechSynthesis.cancel()}catch(err){}}});
-$('#tvoice').addEventListener('change',e=>{try{localStorage.setItem('walkVoice',e.target.value)}catch(err){}});
+$('#tvoice').addEventListener('change',e=>{try{localStorage.setItem('walkVoiceMSA',e.target.value)}catch(err){}});
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=pickVoices;
 pickVoices();
 
