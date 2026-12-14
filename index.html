@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wireless coverage analysis</title>
-<meta name="claude:search" content="A project website for a university wireless communications study comparing 900 MHz and 3.5 GHz cellular coverage under free-space, log-distance and log-normal shadowing models. Visitors probe a live 2D coverage map, build a link budget, explore path loss curves, run Monte Carlo and shadowing sweeps, estimate how many cell sites an area needs, and read results, validation, conclusions and anticipated questions. Deep navy hero with a glowing heat map, white sections, red and blue accents, and a keyboard presentation mode.">
+<meta name="claude:search" content="A project website for a university wireless communications study comparing 900 MHz and 3.5 GHz cellular coverage under free-space, log-distance and log-normal shadowing models. Visitors probe a live 2D coverage map, build a link budget, explore path loss curves, run Monte Carlo and shadowing sweeps, estimate how many cell sites an area needs, and read results, validation, conclusions and anticipated questions. Deep navy hero with a glowing heat map, white sections, red and blue accents, and a keyboard presentation mode. Links to an animated story page where a character on a call walks away from the tower.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -54,6 +54,10 @@ nav.top .brand img{width:34px;height:34px;border-radius:50%;background:#fff}
 nav.top .scroll{display:flex;gap:2px;margin-left:auto}
 nav.top .scroll a{color:#b9c4da;text-decoration:none;font-size:14.5px;font-weight:600;padding:10px 10px;border-radius:999px}
 nav.top .scroll a:hover,nav.top .scroll a.on{color:#fff;background:rgba(255,255,255,.1)}
+nav.top .story{flex:none;color:#fff;text-decoration:none;font-weight:700;font-size:14.5px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3)}
+nav.top .story:hover{background:rgba(255,255,255,.1)}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:#fff;color:#0a1630;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;min-height:44px}
+.cta:hover{background:#ffe3e6}
 #present{flex:none;background:var(--red);border-color:var(--red);color:#fff;min-height:40px}
 @media(max-width:1380px){nav.top .brand span{display:none}}
 #pill{position:fixed;right:16px;bottom:16px;z-index:30;background:var(--navy);color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;display:none;box-shadow:0 6px 24px rgba(0,0,0,.25)}
@@ -64,6 +68,7 @@ body.pres #pill{display:block}
   <div class="scroll" id="navl">
     <a href="#question">Question</a><a href="#models">Models</a><a href="#budget">Link budget</a><a href="#pathloss">Path loss</a><a href="#setup">Setup</a><a href="#results">Results</a><a href="#lab">Lab</a><a href="#planning">Planning</a><a href="#validation">Validation</a><a href="#conclusions">Conclusions</a><a href="#faq">Q&amp;A</a><a href="#team">Team</a>
   </div>
+  <a class="story" href="walk/">Live story</a>
   <button id="present" aria-pressed="false">Present</button>
 </div></nav>
 <div id="pill" aria-live="polite">Use ← → to move between sections</div>
@@ -108,6 +113,7 @@ body.pres #pill{display:block}
       <div><b class="num">≈ 2×</b><span>urban cell radius at 900 MHz versus 3.5 GHz</span></div>
       <div><b class="num">+60 dB</b><span>loss from free space to indoor at 1 km</span></div>
     </div>
+    <a class="cta" href="walk/">Watch Ali walk away from the tower <span aria-hidden="true">→</span></a>
     <p class="meta">Faculty of Engineering, Delta University for Science and Technology · Communications and Electronics Engineering Department · Instructor: Dr. Walid Ali Mohamed Raslan</p>
   </div>
   <figure class="mapc" style="margin:0">

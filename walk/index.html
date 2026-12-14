@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk away from the tower</title>
+<meta name="claude:search" content="An interactive simulation where a vector character on a phone call walks away from a cell tower through four realistic scenes: open countryside, a suburb, downtown high-rises and a shopping mall. Signal bars, received power, voice quality and call drops follow free-space, log-distance and correlated log-normal shadowing models at 900 MHz or 3.5 GHz, with live narration in English or Arabic, a phone screen, a drive-test log and a received power chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Cairo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fb,#0b1020);--ink:light-dark(#0d1526,#e8ecf5);--mute:light-dark(#55607a,#9aa6bf);--rule:light-dark(#e1e6ef,#232b3f);--card:light-dark(#ffffff,#111a2e);--navy:#0a1630;--red:light-dark(#d62839,#ff5d6a);--blue:light-dark(#1d5fd1,#6aa6ff);--amber:#e08a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Sora,Manrope,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .5em;letter-spacing:-.015em}
+h2{font-size:clamp(26px,3vw,38px)}h3{font-size:18px}
+p{margin:0 0 1em}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(3vw,16px)}
+.num{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer;font-weight:700}
+button:hover{border-color:var(--blue)}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--red);height:40px}
+.ar{font-family:Cairo,Manrope,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;padding:18px 0 14px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+header .back{display:inline-block;color:#b9c4da;text-decoration:none;font-weight:700;font-size:14px;margin-bottom:6px;padding:6px 0}
+header .back:hover{color:#fff}
+header h1{font-size:clamp(26px,3.4vw,40px);margin:0}
+header p{margin:6px 0 0;color:#b9c4da;max-width:70ch;font-size:15.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tabs button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#fff}
+.tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.lang button{background:transparent;border-color:rgba(255,255,255,.3);color:#fff;min-height:40px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+</style>
+<header><div class="wrap">
+  <div>
+    <a class="back" href="../">← Project website</a>
+    <h1>Walk away from the tower</h1>
+    <p>Ali is on a call. As he walks away from the base station, the received power follows the same equations as our ECE 441 study — free space, log-distance and log-normal shadowing.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="Scenario"></div>
+  </div>
+  <div class="lang seg" role="group" aria-label="Narration language" id="lang"><button data-l="en" aria-pressed="true">English</button> <button data-l="ar" aria-pressed="false" class="ar">عربي</button></div>
+</div></header>
+
+<style>
+.stagewrap{background:var(--navy);padding-bottom:18px}
+.stage{position:relative;width:100%;aspect-ratio:16/7.2;min-height:360px;max-height:640px;border-radius:20px;overflow:hidden;background:#9cc9f5;box-shadow:0 20px 60px rgba(0,0,0,.35);touch-action:pan-y}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mini{position:absolute;left:14px;right:14px;top:12px;height:40px;pointer-events:none}
+.mini .tr{position:absolute;left:28px;right:8px;top:18px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.mini .dot{position:absolute;top:-6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:4px solid var(--red);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.mini .mk{position:absolute;top:-16px;bottom:-14px;width:2px;background:rgba(10,22,48,.8)}
+.mini .mk span{position:absolute;top:-4px;left:4px;font-size:11.5px;font-weight:700;color:#0a1630;background:rgba(255,255,255,.85);padding:0 5px;border-radius:4px;white-space:nowrap}
+.mini .tw{position:absolute;left:0;top:8px;width:22px;height:26px}
+.bub{position:absolute;max-width:min(280px,44%);background:#fff;color:#0d1526;border-radius:16px;padding:9px 13px;font-weight:600;font-size:14.5px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translate(-18%,-100%);pointer-events:none;transition:opacity .2s}
+.bub::after{content:"";position:absolute;left:18%;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub.bad{background:#ffe3e6}.bub.bad::after{border-top-color:#ffe3e6}
+.nar{position:absolute;left:14px;bottom:14px;max-width:min(560px,calc(100% - 28px));background:rgba(6,12,28,.82);color:#fff;border-radius:14px;padding:10px 14px;font-size:14.5px;line-height:1.45;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+.nar b{color:#ffb3b9}.ltr{display:inline-block;direction:ltr;unicode-bidi:isolate}
+.nar[dir=rtl]{left:auto;right:14px;font-family:Cairo,Manrope,sans-serif;font-size:15px}
+.sw{position:relative}
+@media(max-width:700px){.nar{position:static;margin-top:10px;max-width:none}.nar[dir=rtl]{right:auto}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.ctrl button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#fff}
+.ctrl button[aria-pressed=true]{background:#2f6fe0;border-color:#2f6fe0}
+.ctrl #play{background:var(--red);border-color:var(--red);min-width:110px}
+.ctrl label{color:#b9c4da;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;flex:1 1 220px}
+.ctrl label input{flex:1}
+.ctrl .sep{flex:0 0 1px;height:28px;background:rgba(255,255,255,.18)}
+</style>
+<div class="stagewrap"><div class="wrap">
+  <div class="sw"><div class="stage" id="stage">
+    <canvas id="cv" aria-label="Animated scene: a man on a phone call walking away from a cell tower"></canvas>
+    <div class="mini" aria-hidden="true">
+      <svg class="tw" viewBox="0 0 22 26"><path d="M11 3 L5 25 M11 3 L17 25 M7 18 H15 M8.5 11 H13.5" stroke="#0a1630" stroke-width="2" fill="none"/><circle cx="11" cy="3" r="2.5" fill="#d62839"/></svg>
+      <div class="tr" id="mtr"><div class="mk" id="mk1"><span></span></div><div class="mk" id="mk2"><span></span></div><div class="dot" id="mdot"></div></div>
+    </div>
+    <div class="bub" id="bub"></div>
+  </div><div class="nar" id="nar" aria-live="polite"></div></div>
+  <div class="ctrl">
+    <button id="play">Pause</button>
+    <button id="dir">Walk back</button>
+    <button id="restart">Restart</button>
+    <span class="sep"></span>
+    <div class="seg" role="group" aria-label="Frequency" id="freq" style="display:flex;gap:6px"><button data-f="900e6" aria-pressed="true">900 MHz · LTE</button><button data-f="3.5e9" aria-pressed="false">3.5 GHz · 5G</button></div>
+    <button id="seed">New route</button>
+    <label for="scrub">Position <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Distance from tower"></label>
+    <label for="spd">Speed <input type="range" id="spd" min="1" max="10" value="5"></label>
+  </div>
+</div></div>
+
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;margin-top:22px}
+@media(max-width:820px){.dash{grid-template-columns:minmax(0,1fr)}}
+.phone{background:#0b0f19;border-radius:38px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.25);max-width:290px;width:100%;justify-self:center}
+.scr{border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#1b2a4a,#0e1628);color:#fff;padding:12px 16px 18px;min-height:420px;display:flex;flex-direction:column;position:relative}
+.scr.lost{background:linear-gradient(180deg,#4a1b24,#1a0d12)}
+.sb{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.sb .r{display:flex;align-items:center;gap:6px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:13px}
+.bars i{width:3.5px;background:rgba(255,255,255,.28);border-radius:1px}
+.bars i.on{background:#fff}
+.notch{width:90px;height:22px;background:#0b0f19;border-radius:0 0 14px 14px;margin:-12px auto 4px}
+.who{text-align:center;margin-top:26px}
+.av{width:72px;height:72px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font:700 28px Sora,sans-serif;background:linear-gradient(135deg,#ff7a85,#d62839)}
+.who b{font:600 22px Sora,sans-serif;display:block}
+.who span{font-size:14px;color:#b9c4da}
+.qual{margin:18px auto 0;text-align:center}
+.qual .chip{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.qual .db{font:700 34px/1.1 Sora,sans-serif;margin-top:12px}
+.qual .db small{font-size:15px;font-weight:600;color:#b9c4da}
+.qual .m{font-size:13.5px;color:#b9c4da}
+.keys{margin-top:auto;display:flex;justify-content:space-around;padding-top:20px}
+.keys span{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.keys span.end{background:#e5383b}
+.keys svg{width:22px;height:22px}
+.panel{display:grid;gap:14px;align-content:start}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.st{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:12px 14px}
+.st b{display:block;font:700 24px/1.1 Sora,sans-serif}
+.st span{font-size:13px;color:var(--mute);font-weight:600}
+.fx{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:14px 16px;font-size:15px;overflow-x:auto}
+.fx code{font:600 15px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
+.fx .t{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:4px}
+.chart{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:10px}
+.chart svg{width:100%;height:240px;display:block}
+.good{color:var(--blue)}.warn{color:var(--amber)}.bad{color:var(--red)}
+</style>
+<main class="wrap">
+  <div class="dash">
+    <div class="phone" aria-label="Ali's phone screen">
+      <div class="scr" id="scr">
+        <div class="notch"></div>
+        <div class="sb"><span class="num" id="clock">10:24</span><span class="r"><span id="net">LTE</span><span class="bars" id="pbars"><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:13px"></i></span><svg width="22" height="11" viewBox="0 0 22 11"><rect x=".5" y=".5" width="18" height="10" rx="2.5" fill="none" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="12" height="7" rx="1.5" fill="#fff"/><rect x="19.5" y="3.5" width="2" height="4" rx="1" fill="#fff" opacity=".6"/></svg></span></div>
+        <div class="who"><div class="av">A</div><b>Ahmed</b><span class="num" id="cst">00:00 · HD Voice</span></div>
+        <div class="qual"><span class="chip" id="chip">Excellent</span><div class="db num" id="pdb">–</div><div class="m num" id="pm">–</div></div>
+        <div class="keys" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></span>
+          <span class="end"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.1.3-4.6.7v3.1c0 .4-.2.7-.6.9-.9.4-1.8 1-2.5 1.7-.2.2-.4.3-.7.3s-.5-.1-.7-.3L.3 12.9a1 1 0 0 1 0-1.4C3.3 8.7 7.4 7 12 7s8.7 1.7 11.7 4.5a1 1 0 0 1 0 1.4l-2.6 2.5c-.2.2-.4.3-.7.3s-.5-.1-.7-.3c-.7-.7-1.6-1.3-2.5-1.7-.4-.2-.6-.5-.6-.9V9.7C15.1 9.3 13.6 9 12 9z"/></svg></span>
+          <span><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="stats">
+        <div class="st"><b class="num" id="sd">–</b><span>distance from the site</span></div>
+        <div class="st"><b class="num" id="spl">–</b><span>mean path loss, Eq. (2)</span></div>
+        <div class="st"><b class="num" id="sx">–</b><span>shadowing Xσ here</span></div>
+        <div class="st"><b class="num" id="spr">–</b><span>received power Pr</span></div>
+        <div class="st"><b class="num" id="sm">–</b><span>margin over −100 dBm</span></div>
+        <div class="st"><b class="num" id="spc">–</b><span>locations covered at this distance, Eq. (5)</span></div>
+      </div>
+      <div class="fx"><div class="t">Live link budget, Eq. (4)</div><code id="fx">–</code></div>
+      <div class="chart"><svg id="ch" role="img" aria-label="Received power along Ali's route"></svg></div>
+    </div>
+  </div>
+</main>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;margin:26px auto 0}
+@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:18px 20px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left}th{font-size:13px;color:var(--mute)}
+.ev{font-weight:700}
+.real ul{margin:0;padding-left:18px}.real li{margin-bottom:8px;font-size:15px}
+.try{margin:18px auto 40px}
+.tries{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.tries{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tries{grid-template-columns:minmax(0,1fr)}}
+.tries button{display:block;text-align:left;height:auto;min-height:0;padding:14px 16px;border-radius:16px;font-weight:600;line-height:1.4;white-space:normal}
+.tries b{display:block;font:600 15.5px Sora,sans-serif;margin-bottom:4px;color:var(--red)}
+.tries span{font-size:14px;color:var(--mute);font-weight:500}
+footer{background:var(--navy);color:#b9c4da;padding:22px 0;font-size:14px}
+</style>
+<div class="wrap">
+  <div class="lower">
+    <div class="box"><h3>Drive-test log</h3><p style="font-size:14px;color:var(--mute);margin-bottom:8px">Engineers record exactly this when they walk or drive a route with a test phone.</p>
+      <div style="overflow-x:auto"><table class="num"><thead><tr><th>Time</th><th>Distance</th><th>Pr</th><th>Event</th></tr></thead><tbody id="log"></tbody></table></div></div>
+    <div class="box real"><h3 id="rt">What is realistic about this scene</h3><ul id="real"></ul></div>
+  </div>
+  <section class="try"><h2 style="margin-top:28px">Try these</h2><div class="tries" id="tries"></div></section>
+</div>
+<footer><div class="wrap">ECE 441 · Wireless Propagation and Cellular Coverage Analysis · Delta University for Science and Technology · Pt = 30 dBm, Gt = Gr = 0 dBi, sensitivity −100 dBm. Scenery is drawn for illustration; distances and powers are computed.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const C=3e8,PMIN=-100,PT=30;
+const SC=[
+ {name:'Countryside',ar:'ريف مفتوح',n:2,s:0,max:5000,dc:200,site:['tower','البرج'],blk:['',''],
+  intro:['Open countryside with a clear line of sight to a rural macro tower. Almost nothing in the way: <b>n = 2</b>, no shadowing. Watch how far the call survives.','ريف مفتوح والبرج قدامه على طول من غير عوائق: <b>n = 2</b> ومفيش تظليل. شوف المكالمة هتفضل شغالة لحد فين.'],
+  real:['Rural macro sites sit on 30–50 m lattice towers with three sector panels, like the one drawn here.','With a clear line of sight the path-loss exponent stays close to the free-space value of 2.','Even 5 km away the signal is still strong, which is why 900 MHz is the classic coverage band for rural areas.']},
+ {name:'Suburb',ar:'حي سكني',n:3,s:4,max:3000,dc:100,site:['tower','البرج'],blk:['A row of houses and trees','صف بيوت وشجر'],
+  intro:['A residential suburb: low houses and trees stand between Ali and the tower. <b>n = 3</b>, <b>σ = 4 dB</b>.','حي سكني: بيوت واطية وشجر بين علي والبرج. <b>n = 3</b> و <b>σ = 4 dB</b>.'],
+  real:['Roofs and foliage block the direct path, so power falls 30 dB per decade instead of 20.','Shadowing is mild (σ = 4 dB) and changes slowly: neighbouring spots on the street see similar signal.','At 3.5 GHz the same street loses coverage far earlier, a gap that operators usually fill with the low band.']},
+ {name:'Downtown',ar:'وسط البلد',n:3.5,s:8,max:1500,dc:50,site:['rooftop site','موقع السطح'],blk:['A high-rise','عمارة عالية'],
+  intro:['Downtown: dense high-rises block and reflect the signal from a rooftop site. <b>n = 3.5</b>, <b>σ = 8 dB</b> — the urban case behind our main results.','وسط البلد: عمارات عالية بتحجب الإشارة وتعكسها، والهوائي فوق سطح عمارة. <b>n = 3.5</b> و <b>σ = 8 dB</b>، ودي الحالة اللي عليها نتايجنا الأساسية.'],
+  real:['Urban sites are mounted on rooftops; buildings taller than the antenna cast deep radio shadows.','The tallest buildings in the drawing sit where the simulated shadowing loss is largest.','Shadowing is correlated over about 50 m, so outages come in patches, not single points.']},
+ {name:'Shopping mall',ar:'مول',n:4,s:10,max:400,dc:6,site:['small cell','الخلية الصغيرة'],blk:['Concrete walls and shop fronts','حيطان خرسانة وفتارين'],
+  intro:['Inside a shopping mall served by an indoor small cell on the ceiling. Every wall and shop front adds loss: <b>n = 4</b>, <b>σ = 10 dB</b>.','جوه مول، والتغطية جاية من خلية صغيرة في السقف. كل حيطة وفاترينة بتزود الفقد: <b>n = 4</b> و <b>σ = 10 dB</b>.'],
+  real:['Indoor coverage is usually delivered by small cells or a distributed antenna system mounted on the ceiling.','Walls, floors and glass make power fall 40 dB per decade, so the useful range shrinks to a few hundred metres.','Shadowing changes every few metres as you pass doorways and partitions.']}];
+const st={sc:2,f:900e6,d:10,dir:1,play:true,seed:42,lang:'en',spd:5,t0:performance.now(),callT:0,call:'conn',tState:0,okSince:0,nk:'',nT:0,bk:'',lastLog:'',edgeSeen:{},log:[]};
+const pl0=f=>20*Math.log10(4*Math.PI*f/C);
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const erf=x=>{const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+const neg=v=>String(v).replace('-','−');
+const fmtD=m=>m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m';
+const fmtDa=m=>m>=1000?(m/1000).toFixed(2)+' كم':Math.round(m)+' م';
+const fN=f=>f===900e6?'900 MHz':'3.5 GHz';
+
+/* ---------- shadowing (spatially correlated, same obstacles for both bands) ---------- */
+let X=[],dx=1,scn={};
+function build(){const s=SC[st.sc],N=1500;dx=s.max/(N-1);const r=rng(st.seed*7+st.sc);X=new Float32Array(N);
+ if(s.s>0){const rho=Math.exp(-dx/s.dc);X[0]=s.s*gauss(r);for(let i=1;i<N;i++)X[i]=rho*X[i-1]+Math.sqrt(1-rho*rho)*s.s*gauss(r)}
+ scenery();st.edgeSeen={};st.log=[];logEv('Start of route');drawChart();miniMap()}
+const Xat=d=>{const p=Math.min(X.length-1.001,Math.max(0,d/dx)),i=Math.floor(p),t=p-i;return X[i]*(1-t)+X[i+1]*t};
+const PLm=(d,f)=>pl0(f)+10*SC[st.sc].n*Math.log10(Math.max(1,d));
+const Pr=(d,f)=>PT-PLm(d,f)-Xat(d);
+const R50=f=>10**((PT-PMIN-pl0(f))/(10*SC[st.sc].n));
+const pcov=(d,f)=>{const s=SC[st.sc].s,m=PT-PLm(d,f)-PMIN;return s?Phi(m/s):(m>=0?1:0)};
+
+/* ---------- scenery ---------- */
+const WPX=2600;const scale=()=>WPX/SC[st.sc].max;
+function scenery(){const s=SC[st.sc],r=rng(st.seed*13+st.sc),k=scale();scn={far:[],mid:[],near:[]};let x;
+ if(st.sc===0){for(x=0;x<WPX*0.6+2000;x+=120+r()*160)scn.far.push({x,w:260+r()*260,h:50+r()*70});
+  for(x=60;x<WPX+900;x+=40+r()*140)scn.mid.push({t:r()<.8?'tree':'bale',x,s:.7+r()*.6});
+  scn.mid.push({t:'farm',x:WPX*0.35,s:1});}
+ if(st.sc===1){for(x=0;x<WPX*0.6+2000;x+=60+r()*80)scn.far.push({x,w:40+r()*50,h:40+r()*70});
+  for(x=150;x<WPX+900;){const d=x/k,big=Xat(d)>2;if(r()<.62){scn.mid.push({t:'house',x,w:80+r()*40,h:55+r()*25,c:['#e9d5b9','#d7e3ef','#f1e2d0','#cfe0d2','#e7cfc8'][Math.floor(r()*5)],roof:['#a8483f','#5d6b85','#8a5a3c'][Math.floor(r()*3)]});x+=100+r()*60}else{scn.mid.push({t:'tree',x,s:big?1.35:.9+r()*.3});x+=40+r()*40}}
+  for(x=90;x<WPX+900;x+=220+r()*120)scn.near.push({t:'lamp',x});}
+ if(st.sc===2){for(x=0;x<WPX*0.6+2000;x+=40+r()*50)scn.far.push({x,w:36+r()*50,h:120+r()*170});
+  for(x=210;x<WPX+900;){const w=70+r()*80,d=(x+w/2)/k,xs=Math.max(0,Xat(d))/8;scn.mid.push({t:'bld',x,w,h:110+xs*190+r()*60,c:xs>1?'#3d4b66':['#8b97ad','#a3aec2','#7d8aa3','#b6a99a','#9aa7b6'][Math.floor(r()*5)],s:r()});x+=w+4+r()*10}
+  for(x=120;x<WPX+900;x+=180+r()*90)scn.near.push({t:r()<.5?'lamp':'tree2',x});}
+ if(st.sc===3){for(x=170;x<WPX+900;){const w=150+r()*130;scn.mid.push({t:'shop',x,w,c:['#f4d35e','#ee964b','#7fb3d5','#c9a0dc','#9bd1a6','#f28482'][Math.floor(r()*6)],s:r()});x+=w;scn.mid.push({t:'wall',x});x+=14}
+  for(x=60;x<WPX+900;x+=130)scn.near.push({t:'light',x});
+  for(x=300;x<WPX+900;x+=500+r()*200)scn.near.push({t:'plant',x});}
+}
+
+/* ---------- canvas ---------- */
+const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0;
+function fit(){const dpr=window.devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+const roRe=new ResizeObserver(()=>{fit();drawChart();miniMap()});roRe.observe(cv);
+const SKY=[['#7cc6f5','#e6f6ff'],['#8fbdea','#f6e7d4'],['#6b8cc2','#f0d3bf'],['#e9e3da','#f5f1ea']];
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function tower(x,gy,Ht){ctx.save();ctx.strokeStyle='#34405a';ctx.lineWidth=3;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(x-22,gy);ctx.lineTo(x-5,gy-Ht);ctx.moveTo(x+22,gy);ctx.lineTo(x+5,gy-Ht);ctx.stroke();
+ ctx.lineWidth=1.6;ctx.beginPath();const n=9;for(let i=0;i<n;i++){const y1=gy-Ht*i/n,y2=gy-Ht*(i+1)/n,w1=22-17*i/n,w2=22-17*(i+1)/n;ctx.moveTo(x-w1,y1);ctx.lineTo(x+w2,y2);ctx.moveTo(x+w1,y1);ctx.lineTo(x-w2,y2)}ctx.stroke();
+ ctx.fillStyle='#e8ecf3';for(const s of [-1,0,1]){rr(x+s*11-4,gy-Ht+8,8,34,2);ctx.fill();ctx.strokeStyle='#8893a8';ctx.lineWidth=1;ctx.stroke()}
+ ctx.fillStyle='#d62839';ctx.beginPath();ctx.arc(x,gy-Ht-4,4,0,7);ctx.fill();
+ ctx.fillStyle='#c9cfda';rr(x+26,gy-26,30,26,3);ctx.fill();ctx.restore();return{ax:x+12,ay:gy-Ht+24}}
+function tree(x,gy,s,c){ctx.fillStyle='#6b4a2b';rr(x-4*s,gy-34*s,8*s,34*s,2);ctx.fill();ctx.fillStyle=c||'#3f8f4e';ctx.beginPath();ctx.arc(x,gy-50*s,24*s,0,7);ctx.arc(x-16*s,gy-38*s,16*s,0,7);ctx.arc(x+16*s,gy-38*s,16*s,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(x-8*s,gy-58*s,10*s,0,7);ctx.fill()}
+function lamp(x,gy){ctx.strokeStyle='#2c3548';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,gy-110);ctx.quadraticCurveTo(x,gy-120,x+16,gy-120);ctx.stroke();ctx.fillStyle='#ffe9a8';rr(x+12,gy-121,14,5,2);ctx.fill()}
+function scene(t){
+ const s=SC[st.sc],k=scale(),gy=H*0.84,cx=Math.min(W*0.42,90+st.d*k),cam=90+st.d*k-cx,wx=d=>90+d*k-cam;
+ const g=ctx.createLinearGradient(0,0,0,gy);g.addColorStop(0,SKY[st.sc][0]);g.addColorStop(1,SKY[st.sc][1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(st.sc<3){ctx.fillStyle='rgba(255,247,214,.9)';ctx.beginPath();ctx.arc(W*0.82,H*0.2,26,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.85)';for(const [cx0,cy,sz] of [[0.2,0.18,1],[0.55,0.12,.8],[1.1,0.22,1.2]]){const xx=((cx0*W-cam*0.08)%(W+300)+W+300)%(W+300)-150;ctx.beginPath();ctx.ellipse(xx,H*cy,46*sz,14*sz,0,0,7);ctx.ellipse(xx+26*sz,H*cy-8*sz,28*sz,14*sz,0,0,7);ctx.fill()}}
+ /* far layer */
+ if(st.sc===0){ctx.fillStyle='#9fc98f';for(const h of scn.far){const x=h.x-cam*0.25;if(x>W+300||x+h.w<-300)continue;ctx.beginPath();ctx.ellipse(x,gy-6,h.w,h.h,0,Math.PI,0);ctx.fill()}}
+ if(st.sc===1){ctx.fillStyle='rgba(110,130,165,.45)';for(const b of scn.far){const x=b.x-cam*0.25;if(x>W||x+b.w<0)continue;ctx.fillRect(x,gy-40-b.h,b.w,b.h+40)}}
+ if(st.sc===2){ctx.fillStyle='rgba(80,98,135,.45)';for(const b of scn.far){const x=b.x-cam*0.3;if(x>W||x+b.w<0)continue;ctx.fillRect(x,gy-30-b.h,b.w,b.h+30)}}
+ if(st.sc===3){ctx.fillStyle='#d6cfc4';ctx.fillRect(0,0,W,H*0.13);ctx.fillStyle='#cbc3b6';ctx.fillRect(0,H*0.13,W,6)}
+ /* ground */
+ if(st.sc===0){ctx.fillStyle='#86b96a';ctx.fillRect(0,gy-8,W,H);ctx.fillStyle='#c9a978';ctx.fillRect(0,gy+2,W,H*0.1);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.setLineDash([18,16]);ctx.lineDashOffset=cam;ctx.beginPath();ctx.moveTo(0,gy+H*0.06);ctx.lineTo(W,gy+H*0.06);ctx.stroke();ctx.setLineDash([])}
+ if(st.sc===1||st.sc===2){ctx.fillStyle=st.sc===1?'#8fbf7a':'#9aa3b2';ctx.fillRect(0,gy-14,W,14);ctx.fillStyle='#c8ccd4';ctx.fillRect(0,gy-2,W,H*0.05);ctx.fillStyle='#3a4150';ctx.fillRect(0,gy+H*0.05-2,W,H);ctx.strokeStyle='#f3d36b';ctx.lineWidth=3;ctx.setLineDash([26,22]);ctx.lineDashOffset=cam;ctx.beginPath();ctx.moveTo(0,gy+H*0.11);ctx.lineTo(W,gy+H*0.11);ctx.stroke();ctx.setLineDash([])}
+ if(st.sc===3){ctx.fillStyle='#e8e2d8';ctx.fillRect(0,gy-4,W,H);ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=1;for(let x=-((cam)%60);x<W;x+=60){ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x-40,H);ctx.stroke()}}
+ /* mid layer */
+ for(const o of scn.mid){const x=o.x-cam;if(x>W+200||x<-300)continue;
+  if(o.t==='tree')tree(x,gy-6,o.s,'#3f8f4e');
+  if(o.t==='bale'){ctx.fillStyle='#e2b75a';ctx.beginPath();ctx.ellipse(x,gy-14,18,14,0,0,7);ctx.fill();ctx.strokeStyle='#c49640';ctx.beginPath();ctx.ellipse(x,gy-14,9,7,0,0,7);ctx.stroke()}
+  if(o.t==='farm'){ctx.fillStyle='#b5473c';ctx.fillRect(x,gy-70,90,64);ctx.fillStyle='#7d2e28';ctx.beginPath();ctx.moveTo(x-8,gy-70);ctx.lineTo(x+45,gy-104);ctx.lineTo(x+98,gy-70);ctx.fill();ctx.fillStyle='#f3e6d0';ctx.fillRect(x+34,gy-40,22,34)}
+  if(o.t==='house'){const b=gy-14;ctx.fillStyle=o.c;ctx.fillRect(x,b-o.h,o.w,o.h);ctx.fillStyle=o.roof;ctx.beginPath();ctx.moveTo(x-8,b-o.h);ctx.lineTo(x+o.w/2,b-o.h-34);ctx.lineTo(x+o.w+8,b-o.h);ctx.fill();ctx.fillStyle='#5b6b86';ctx.fillRect(x+o.w*0.15,b-o.h*0.7,16,16);ctx.fillRect(x+o.w*0.62,b-o.h*0.7,16,16);ctx.fillStyle='#7a5236';ctx.fillRect(x+o.w*0.42,b-30,14,30)}
+  if(o.t==='bld'){const b=gy-14;ctx.fillStyle=o.c;ctx.fillRect(x,b-o.h,o.w,o.h);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x+o.w-8,b-o.h,8,o.h);ctx.fillStyle=o.c==='#3d4b66'?'rgba(255,220,150,.55)':'rgba(220,235,255,.6)';for(let yy=b-o.h+12;yy<b-24;yy+=18)for(let xx=x+8;xx<x+o.w-16;xx+=16)if((xx*7+yy*3+o.s*99)%5>1)ctx.fillRect(xx,yy,8,10);ctx.fillStyle='#2f3a4f';ctx.fillRect(x+o.w/2-9,b-22,18,22)}
+  if(o.t==='shop'){const top=H*0.13+6,b=gy-4;ctx.fillStyle='#f7f3ec';ctx.fillRect(x,top,o.w,b-top);ctx.fillStyle=o.c;ctx.fillRect(x+10,top+18,o.w-20,22);ctx.fillStyle='rgba(255,255,255,.85)';rr(x+o.w/2-28,top+24,56,10,5);ctx.fill();ctx.fillStyle='rgba(150,190,220,.35)';ctx.fillRect(x+14,top+52,o.w-28,b-top-60);ctx.strokeStyle='rgba(90,110,140,.5)';ctx.lineWidth=2;ctx.strokeRect(x+14,top+52,o.w-28,b-top-60);ctx.beginPath();ctx.moveTo(x+o.w/2,top+52);ctx.lineTo(x+o.w/2,b-8);ctx.stroke()}
+  if(o.t==='wall'){const top=H*0.13+6;ctx.fillStyle='#b8ad9c';ctx.fillRect(x,top,14,gy-top);ctx.fillStyle='rgba(0,0,0,.1)';ctx.fillRect(x+10,top,4,gy-top)}}
+ /* site */
+ let ant;const sx=wx(0);
+ if(st.sc<2)ant=tower(sx,gy-8,H*0.6);
+ else if(st.sc===2){ctx.fillStyle='#55637d';ctx.fillRect(sx-70,gy-14-H*0.42,150,H*0.42);ctx.fillStyle='rgba(220,235,255,.55)';for(let yy=gy-H*0.42;yy<gy-30;yy+=18)for(let xx=sx-60;xx<sx+70;xx+=18)ctx.fillRect(xx,yy,9,10);ant=tower(sx,gy-14-H*0.42,H*0.16)}
+ else{const cy=H*0.13+6;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(sx,cy+8,26,9,0,0,7);ctx.fill();ctx.strokeStyle='#9aa3b2';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#2f9e44';ctx.beginPath();ctx.arc(sx,cy+12,2.5,0,7);ctx.fill();ant={ax:sx,ay:cy+14}}
+ /* waves */
+ const col=st.f===900e6?'29,95,209':'214,40,57';ctx.lineWidth=3;
+ for(let i=0;i<4;i++){const ph=((t/1600+i/4)%1),r=20+ph*Math.min(W*0.9,260);ctx.strokeStyle=`rgba(${col},${(1-ph)*0.55})`;ctx.beginPath();ctx.arc(ant.ax,ant.ay,r,st.sc===3?0.25:-0.55,st.sc===3?1.35:0.75);ctx.stroke()}
+ /* near layer behind character */
+ for(const o of scn.near){const x=o.x-cam;if(x>W+100||x<-100)continue;if(o.t==='lamp')lamp(x,gy-2);if(o.t==='tree2')tree(x,gy-2,.85,'#4f9a5c');if(o.t==='light'){ctx.fillStyle='rgba(255,250,225,.95)';rr(x-20,H*0.13+2,40,6,3);ctx.fill()}if(o.t==='plant'){ctx.fillStyle='#8b6b4a';rr(x-12,gy-24,24,22,4);ctx.fill();ctx.fillStyle='#4f9a5c';ctx.beginPath();ctx.ellipse(x-8,gy-38,7,16,-.4,0,7);ctx.ellipse(x+8,gy-38,7,16,.4,0,7);ctx.ellipse(x,gy-44,7,18,0,0,7);ctx.fill()}}
+ return{gy,cx,ant}}
+const sigCol=m=>m>=15?'#1d5fd1':m>=5?'#e08a00':'#d62839';
+function guy(cx,gy,t,m){const sc=H*0.27/125,moving=st.play&&!(st.d>=SC[st.sc].max&&st.dir>0)&&!(st.d<=10&&st.dir<0),ph=moving?t/150:0,sw=Math.sin(ph);
+ const mood=st.call!=='conn'?-1:m>=8?1:0;
+ ctx.save();ctx.translate(cx,gy);ctx.scale(sc*st.dir,sc);ctx.translate(0,moving?-Math.abs(Math.cos(ph))*2.5:0);
+ ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,2,26,5,0,0,7);ctx.fill();
+ ctx.lineCap='round';ctx.lineJoin='round';
+ const leg=(a,c)=>{ctx.save();ctx.translate(0,-60);ctx.rotate(a);ctx.strokeStyle=c;ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,52);ctx.stroke();ctx.fillStyle='#f4f4f4';rr(-6,50,20,9,4);ctx.fill();ctx.fillStyle='#d62839';ctx.fillRect(-6,55,20,3);ctx.restore()};
+ leg(-sw*0.45,'#1f2d4d');
+ ctx.save();ctx.translate(-2,-94);ctx.rotate(sw*0.5);ctx.strokeStyle='#a81f2d';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,34);ctx.stroke();ctx.fillStyle='#d9a27a';ctx.beginPath();ctx.arc(0,38,5.5,0,7);ctx.fill();ctx.restore();
+ leg(sw*0.45,'#26365c');
+ ctx.fillStyle='#d62839';rr(-17,-100,34,46,12);ctx.fill();ctx.fillStyle='#b41f2e';rr(-17,-62,34,8,4);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(4,-96);ctx.lineTo(4,-58);ctx.stroke();
+ ctx.fillStyle='#b41f2e';ctx.beginPath();ctx.ellipse(-6,-99,13,6,0,0,7);ctx.fill();
+ ctx.fillStyle='#e9b48a';rr(-4,-108,9,10,3);ctx.fill();
+ ctx.fillStyle='#efbf96';ctx.beginPath();ctx.arc(2,-118,14,0,7);ctx.fill();
+ ctx.fillStyle='#2b1d16';ctx.beginPath();ctx.arc(0,-123,14,Math.PI*0.95,Math.PI*2.05);ctx.lineTo(10,-120);ctx.quadraticCurveTo(-4,-130,-13,-114);ctx.fill();
+ ctx.fillStyle='#d9a27a';ctx.beginPath();ctx.arc(-4,-117,3.5,0,7);ctx.fill();
+ ctx.fillStyle='#1b1b1b';ctx.beginPath();ctx.arc(9,-119,1.8,0,7);ctx.fill();
+ ctx.strokeStyle='#1b1b1b';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(6,-124+(mood<0?1:0));ctx.lineTo(12,-125-(mood<0?-1.5:0));ctx.stroke();
+ const talk=st.call==='conn'&&Math.sin(t/110)>0.2&&m>2;ctx.strokeStyle='#7a3b2e';ctx.lineWidth=1.8;ctx.beginPath();
+ if(talk){ctx.fillStyle='#7a3b2e';ctx.ellipse(10,-111,2.6,2,0,0,7);ctx.fill()}else if(mood>0){ctx.arc(9,-113,3.5,0.2,Math.PI-0.6);ctx.stroke()}else if(mood<0){ctx.arc(9,-108,3.5,Math.PI+0.5,-0.3);ctx.stroke()}else{ctx.moveTo(6,-111);ctx.lineTo(12,-111);ctx.stroke()}
+ ctx.strokeStyle='#c42536';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(6,-94);ctx.lineTo(17,-82);ctx.lineTo(13,-108);ctx.stroke();
+ ctx.fillStyle='#e9b48a';ctx.beginPath();ctx.arc(12,-111,5.5,0,7);ctx.fill();
+ ctx.save();ctx.translate(13,-117);ctx.rotate(-0.25);ctx.fillStyle='#111';rr(-3,-9,7,18,2);ctx.fill();ctx.fillStyle=st.call==='conn'?sigCol(m):'#555';ctx.fillRect(-1.5,-7,4,14);ctx.restore();
+ ctx.restore();
+ const bx=cx+st.dir*30*sc,by=gy-150*sc,nb=bars(m);
+ ctx.fillStyle='rgba(6,12,28,.75)';rr(bx-4,by-20,32,24,6);ctx.fill();
+ for(let i=0;i<4;i++){ctx.fillStyle=i<nb?'#fff':'rgba(255,255,255,.25)';ctx.fillRect(bx+2+i*6,by-2-(i+1)*4,4,(i+1)*4)}
+ if(nb===0){ctx.strokeStyle='#ff5d6a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx+1,by-16);ctx.lineTo(bx+25,by);ctx.stroke()}
+ return{px:cx+st.dir*13*sc,py:gy-117*sc,top:gy-140*sc}}
+const bars=m=>m>=25?4:m>=15?3:m>=7?2:m>=0?1:0;
+
+/* ---------- narration & speech ---------- */
+const L=()=>st.lang==='ar'?1:0;
+function narr(d,pr,m,x){const s=SC[st.sc],l=L(),D=l?fmtDa(d):fmtD(d),site=s.site[l],P=neg(pr.toFixed(1)),M=m.toFixed(1),Xs=Math.abs(x).toFixed(1),r=R50(st.f),pc=(pcov(d,st.f)*100).toFixed(0);
+ if(d<s.max*0.035&&st.dir>0)return['intro',s.intro[l]];
+ if(st.call!=='conn'&&m<0)return['drop',l?`الإشارة <b>${P} dBm</b>، أقل من حد الحساسية −100 dBm: <b>انقطاع</b>، والمكالمة وقعت.`:`Received power <b>${P} dBm</b> is below the −100 dBm sensitivity: <b>outage</b>, so the call drops.`];
+ if(st.call!=='conn')return['srch',l?`الإشارة رجعت فوق −100 dBm (<b>${P} dBm</b>)، والموبايل بيدور على الشبكة. على المسافة دي <b>${pc}%</b> بس من الأماكن فيها تغطية.`:`Back above −100 dBm (<b>${P} dBm</b>) and the phone is re-attaching. At this distance only <b>${pc}%</b> of locations have service.`];
+ if(s.s&&x>=Math.max(4,0.8*s.s)&&m<14)return['sl',l?`${s.blk[1]} في السكة: التظليل زوّد <b>${Xs} dB</b> فقد زيادة هنا.`:`${s.blk[0]} in the way: shadowing adds <b>${Xs} dB</b> of extra loss right here.`];
+ if(s.s&&x<=-0.8*s.s&&d>r&&m>=0)return['sg',l?`مكان محظوظ: طريق مفتوح ناحية ${site} ادّى مكسب تظليل <b>${Xs} dB</b>، فالخدمة شغالة بعد حافة الخلية.`:`Lucky spot: an open path towards the ${site} gives <b>${Xs} dB</b> of shadowing gain, so there is service beyond the mean cell edge.`];
+ if(Math.abs(d-r)<r*0.04&&r<s.max)return['edge',l?`دي <b>حافة الخلية المتوسطة</b> (${fmtDa(r)} عند ${fN(st.f)}): بعد كده أكتر من نص الأماكن مفيهاش تغطية.`:`This is the <b>mean cell edge</b> (${fmtD(r)} at ${fN(st.f)}): beyond it, more than half of locations are in outage.`];
+ if(m>=20)return['ex',l?`على بعد ${D} من ${site}: الإشارة <b>${P} dBm</b>، أعلى من حد الحساسية بـ <b>${M} dB</b>. الشبكة فل والصوت HD.`:`${D} from the ${site}: received power <b>${P} dBm</b>, <b>${M} dB</b> above the −100 dBm sensitivity. Full bars, HD voice.`];
+ if(m>=10)return['gd',l?`الفقد بيزيد <b>${(10*s.n).toFixed(0)} dB</b> كل ما المسافة تتضرب في 10. لسه فيه هامش <b>${M} dB</b> والمكالمة ثابتة.`:`Path loss grows by <b>${(10*s.n).toFixed(0)} dB</b> per decade of distance. Still <b>${M} dB</b> of margin, so the call is solid.`];
+ if(m>=3)return['fr',l?`الهامش نزل لـ <b>${M} dB</b>. أي عائق قوي دلوقتي ممكن ينزّل الإشارة تحت −100 dBm.`:`Margin is down to <b>${M} dB</b>. One deep shadow could now push the signal below −100 dBm.`];
+ return['pr',l?`فاضل <b>${M} dB</b> بس. الصوت بيبدأ يقطّع لأن الموبايل بيصارع عشان يلقط.`:`Only <b>${M} dB</b> left. The voice starts breaking up as the receiver struggles.`]}
+const SAY={ex:['Hi Ahmed! I can hear you perfectly.','ألو يا أحمد! سامعك كويس جداً.'],gd:["Yeah, I'm walking home now.",'أيوه، أنا ماشي ناحية البيت.'],fr:["Sorry… you're a bit quiet.",'معلش… صوتك واطي شوية.'],pr:["H-hello? You're br…king up…",'ألو؟ صوتك… بيقطّع…'],
+ drop:['Hello? Hello?! …It dropped.','ألو؟ ألو؟! …الخط فصل.'],srch:['No service… come on…','مفيش شبكة… يلا بقى…'],back:['Got signal again — calling back!','الشبكة رجعت، هكلمه تاني!']};
+
+/* ---------- log ---------- */
+function logEv(e){const t=((performance.now()-st.t0)/1000);st.log.unshift({t,d:st.d,pr:Pr(st.d,st.f),e});st.log=st.log.slice(0,9);
+ $('#log').innerHTML=st.log.map(r=>`<tr><td>${Math.floor(r.t/60)}:${String(Math.floor(r.t%60)).padStart(2,'0')}</td><td>${fmtD(r.d)}</td><td>${neg(r.pr.toFixed(1))} dBm</td><td class="ev">${r.e}</td></tr>`).join('')}
+
+/* ---------- chart ---------- */
+const ch=$('#ch');let chM=null;
+function drawChart(){const Wc=ch.clientWidth,Hc=ch.clientHeight;if(!Wc)return;const s=SC[st.sc],m={l:46,r:14,t:12,b:30},iw=Wc-m.l-m.r,ih=Hc-m.t-m.b,lo=-150,hi=-20;
+ const Xc=d=>m.l+d/s.max*iw,Yc=v=>m.t+(1-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo))*ih;chM={Xc,Yc};let h=`<rect x="${m.l}" y="${Yc(PMIN)}" width="${iw}" height="${Yc(lo)-Yc(PMIN)}" fill="var(--red)" opacity=".07"/>`;
+ for(let v=-140;v<=-20;v+=20)h+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Yc(v)}" y2="${Yc(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Yc(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${neg(v)}</text>`;
+ for(let i=0;i<=4;i++){const d=s.max*i/4;h+=`<text x="${Xc(d)}" y="${Hc-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${fmtD(d)}</text>`}
+ const N=260;let pa='',pm='',po='';for(let i=0;i<=N;i++){const d=Math.max(10,s.max*i/N);pa+=(i?'L':'M')+Xc(d).toFixed(1)+' '+Yc(Pr(d,st.f)).toFixed(1);pm+=(i?'L':'M')+Xc(d).toFixed(1)+' '+Yc(PT-PLm(d,st.f)).toFixed(1);const of=st.f===900e6?3.5e9:900e6;po+=(i?'L':'M')+Xc(d).toFixed(1)+' '+Yc(PT-PLm(d,of)-Xat(d)).toFixed(1)}
+ h+=`<path d="${po}" fill="none" stroke="var(--mute)" stroke-width="1.2" opacity=".35"/><path d="${pa}" fill="none" stroke="${st.f===900e6?'var(--blue)':'var(--red)'}" stroke-width="1.6" opacity=".35"/><path id="walked" fill="none" stroke="${st.f===900e6?'var(--blue)':'var(--red)'}" stroke-width="2.6"/><path d="${pm}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+ h+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Yc(PMIN)}" y2="${Yc(PMIN)}" stroke="var(--red)" stroke-width="1.5"/><text x="${m.l+6}" y="${Yc(PMIN)+15}" font-size="12" font-weight="700" fill="var(--red)">−100 dBm sensitivity · outage below</text>`;
+ h+=`<text x="${m.l+6}" y="${m.t+14}" font-size="12" font-weight="700" fill="var(--ink)">Pr along the route (${fN(st.f)}) · dashed: mean · grey: other band</text>`;
+ h+=`<line id="cl" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-width="1"/><circle id="cc" r="5.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2.4"/>`;
+ ch.innerHTML=h;chartMarker()}
+function chartMarker(){if(!chM)return;const s=SC[st.sc],{Xc,Yc}=chM,x=Xc(st.d),y=Yc(Pr(st.d,st.f));const cl=$('#cl'),cc=$('#cc');if(!cl)return;cl.setAttribute('x1',x);cl.setAttribute('x2',x);cc.setAttribute('cx',x);cc.setAttribute('cy',y);
+ let p='',n=Math.max(2,Math.round(140*st.d/s.max));for(let i=0;i<=n;i++){const d=Math.max(10,st.d*i/n);p+=(i?'L':'M')+Xc(d).toFixed(1)+' '+Yc(Pr(d,st.f)).toFixed(1)}$('#walked').setAttribute('d',p)}
+
+/* ---------- mini map ---------- */
+function miniMap(){const s=SC[st.sc],stops=[];for(let i=0;i<=40;i++){const d=Math.max(10,s.max*i/40),m=Pr(d,st.f)-PMIN;stops.push(`${m>=15?'#2f6fe0':m>=5?'#f0a020':m>=0?'#ff7a85':'#5b0f1a'} ${i*2.5}%`)}
+ $('#mtr').style.background=`linear-gradient(90deg,${stops.join(',')})`;
+ const mk=(id,f)=>{const r=10**((PT-PMIN-pl0(f))/(10*s.n)),el=$(id);if(r>s.max){el.style.display='none';return}el.style.display='';el.style.left=(r/s.max*100)+'%';el.querySelector('span').textContent=W&&W<640?(f===900e6?'900':'3.5G'):`${fN(f)} edge ${fmtD(r)}`};
+ mk('#mk1',900e6);mk('#mk2',3.5e9)}
+
+/* ---------- UI ---------- */
+$('#tabs').innerHTML=SC.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===st.sc}">${s.name}</button>`).join('');
+function setSc(i){st.sc=i;st.d=10;st.dir=1;st.play=true;st.call='conn';st.callT=0;st.t0=performance.now();st.nk='';for(const b of $('#tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.i===i);$('#play').textContent='Pause';$('#dir').textContent='Walk back';build();realText()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSc(+b.dataset.i)});
+$('#freq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.f=+b.dataset.f;for(const x of $('#freq').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);logEv('Switched to '+fN(st.f));st.nk='';drawChart();miniMap()});
+$('#play').addEventListener('click',()=>{st.play=!st.play;$('#play').textContent=st.play?'Pause':'Play'});
+$('#dir').addEventListener('click',()=>{st.dir*=-1;st.play=true;$('#play').textContent='Pause';$('#dir').textContent=st.dir>0?'Walk back':'Walk away'});
+$('#restart').addEventListener('click',()=>setSc(st.sc));
+$('#seed').addEventListener('click',()=>{st.seed++;build();st.nk=''});
+$('#scrub').addEventListener('input',e=>{st.d=Math.max(10,+e.target.value/1000*SC[st.sc].max);st.play=false;$('#play').textContent='Play'});
+$('#spd').addEventListener('input',e=>st.spd=+e.target.value);
+$('#lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lang=b.dataset.l;for(const x of $('#lang').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);st.nk='';st.bk='';realText()});
+let drag=null;const stage=$('#stage');
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,d:st.d};st.play=false;$('#play').textContent='Play'});
+window.addEventListener('pointermove',e=>{if(!drag)return;st.d=Math.max(10,Math.min(SC[st.sc].max,drag.d+(e.clientX-drag.x)/scale()))});
+window.addEventListener('pointerup',()=>drag=null);
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(document.activeElement?.tagName||''))return;if(e.key===' '){e.preventDefault();$('#play').click()}if(e.key==='ArrowRight'){st.d=Math.min(SC[st.sc].max,st.d+SC[st.sc].max/100)}if(e.key==='ArrowLeft'){st.d=Math.max(10,st.d-SC[st.sc].max/100)}});
+function realText(){const s=SC[st.sc];$('#real').innerHTML=s.real.map(x=>`<li>${x}</li>`).join('')}
+const TRY=[['Downtown at 3.5 GHz','Find where the 5G call drops; compare with 900 MHz on the same route.',2,3.5e9],['Countryside, 5 km','Walk all the way out: free space keeps the call alive.',0,900e6],['Mall, small cell','See how fast walls eat the signal indoors.',3,900e6],['Downtown, new route','Press New route a few times: the drop point moves because shadowing is random.',2,900e6]];
+$('#tries').innerHTML=TRY.map((t,i)=>`<button data-i="${i}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join('');
+$('#tries').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TRY[+b.dataset.i];st.f=t[3];for(const x of $('#freq').querySelectorAll('button'))x.setAttribute('aria-pressed',+x.dataset.f===st.f);if(+b.dataset.i===3)st.seed++;setSc(t[2]);stage.scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* ---------- main loop ---------- */
+const nar=$('#nar'),bub=$('#bub');let last=performance.now(),uiT=0;
+function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const s=SC[st.sc];
+ if(st.play&&!drag){st.d+=st.dir*dt*s.max/120*st.spd;if(st.d>=s.max){st.d=s.max;st.play=false;$('#play').textContent='Play';logEv('End of route')}if(st.d<=10){st.d=10;if(st.dir<0){st.play=false;$('#play').textContent='Play'}}}
+ const pr=Pr(st.d,st.f),m=pr-PMIN,x=Xat(st.d);
+ /* call state machine */
+ if(st.call==='conn'&&m<0){st.call='drop';st.dropAt=t;logEv('Call dropped')}
+ else if(st.call==='drop'&&t-st.dropAt>1500){st.call='srch';logEv('Searching for network')}
+ if(st.call!=='conn'){if(m>=2){if(!st.okSince)st.okSince=t;if(t-st.okSince>1200){st.call='conn';st.callT=0;st.okSince=0;st.backT=t;logEv('Call re-established')}}else st.okSince=0}
+ if(st.call==='conn')st.callT+=dt;
+ fit0();const sc=scene(t),g=guy(sc.cx,sc.gy,t,m);
+ /* link line */
+ ctx.save();ctx.setLineDash([6,7]);ctx.lineDashOffset=-t/40;ctx.lineWidth=2.2;ctx.strokeStyle=st.call==='conn'?sigCol(m):'rgba(214,40,57,.6)';ctx.globalAlpha=0.75;ctx.beginPath();ctx.moveTo(sc.ant.ax,sc.ant.ay);ctx.quadraticCurveTo((sc.ant.ax+g.px)/2,Math.min(sc.ant.ay,g.py)-30,g.px,g.py);ctx.stroke();ctx.restore();
+ if(st.call!=='conn'){const mx=(sc.ant.ax+g.px)/2,my=Math.min(sc.ant.ay,g.py)-15;ctx.strokeStyle='#d62839';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(mx-9,my-9);ctx.lineTo(mx+9,my+9);ctx.moveTo(mx+9,my-9);ctx.lineTo(mx-9,my+9);ctx.stroke()}
+ if(t-uiT>110){uiT=t;ui(pr,m,x,g)}
+ requestAnimationFrame(frame)}
+let fitted=false;function fit0(){if(!fitted||!W){fit();fitted=true}}
+function ui(pr,m,x,g){const s=SC[st.sc],l=L();
+ let [k,txt]=narr(st.d,pr,m,x);if(l)txt=txt.replace(/(−?\d[\d.,]*(?:\s?(?:dBm|dB|MHz|GHz|كم|م|%))?)/g,'<span class="ltr">$1</span>').replace(/σ/g,'<span class="ltr">σ</span>');const now=performance.now();if(k!==st.nk&&(now-st.nT>1400||k==='drop'||k==='intro'||!st.nk)){st.nk=k;st.nT=now;nar.innerHTML=txt;nar.dir=l?'rtl':'ltr'}
+ let bk=st.call==='drop'?'drop':st.call==='srch'?'srch':(st.backT&&now-st.backT<2500)?'back':m>=20?'ex':m>=10?'gd':m>=3?'fr':'pr';
+ if(bk!==st.bk&&(now-(st.bT||0)>1200||bk==='drop')){st.bk=bk;st.bT=now;bub.textContent=SAY[bk][l];bub.dir=l?'rtl':'ltr';bub.classList.toggle('ar',!!l);bub.classList.toggle('bad',['drop','srch','pr'].includes(bk))}
+ bub.style.left=g.px+'px';bub.style.top=(g.top-34)+'px';
+ /* phone */
+ const nb=st.call==='conn'||m>=0?bars(m):0;$('#pbars').querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i<nb));
+ $('#net').textContent=m<0?'No service':st.f===900e6?'LTE':'5G';$('#scr').classList.toggle('lost',st.call!=='conn');
+ const ct=Math.floor(st.callT);$('#cst').textContent=st.call==='conn'?`${String(Math.floor(ct/60)).padStart(2,'0')}:${String(ct%60).padStart(2,'0')} · ${m>=10?'HD Voice':m>=3?'Connected':'Poor connection'}`:st.call==='drop'?'Call dropped':'Searching for network…';
+ const chip=$('#chip'),q=st.call!=='conn'?['Outage','#5b0f1a']:m>=20?['Excellent','#2f6fe0']:m>=10?['Good','#2f6fe0']:m>=3?['Fair','#c47700']:['Poor','#d62839'];chip.textContent=q[0];chip.style.background=q[1];
+ $('#pdb').innerHTML=`${neg(pr.toFixed(1))} <small>dBm</small>`;$('#pm').textContent=`${m>=0?'+':''}${neg(m.toFixed(1))} dB vs sensitivity`;
+ /* stats */
+ const pl=PLm(st.d,st.f);$('#sd').textContent=fmtD(st.d);$('#spl').textContent=pl.toFixed(1)+' dB';$('#sx').textContent=(x>=0?'+':'')+neg(x.toFixed(1))+' dB';
+ $('#spr').textContent=neg(pr.toFixed(1))+' dBm';$('#spr').className='num '+(m>=15?'good':m>=0?'warn':'bad');$('#sm').textContent=(m>=0?'+':'')+neg(m.toFixed(1))+' dB';$('#sm').className='num '+(m>=15?'good':m>=0?'warn':'bad');
+ $('#spc').textContent=(pcov(st.d,st.f)*100).toFixed(1)+' %';
+ $('#fx').textContent=`Pr = 30 dBm − [${pl0(st.f).toFixed(2)} + ${(10*s.n).toFixed(0)}·log₁₀(${Math.round(st.d)})] dB − (${x>=0?'+':''}${neg(x.toFixed(1))}) dB = ${neg(pr.toFixed(1))} dBm`;
+ $('#scrub').value=Math.round(st.d/s.max*1000);
+ $('#mdot').style.left=(st.d/s.max*100)+'%';
+ const h=new Date();$('#clock').textContent=`${h.getHours()}:${String(h.getMinutes()).padStart(2,'0')}`;
+ chartMarker()}
+build();realText();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
