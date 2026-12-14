@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Walk away from the tower</title>
-<meta name="claude:search" content="An interactive simulation where a vector character on a phone call walks away from a cell tower through four realistic scenes: open countryside, a suburb, downtown high-rises and a shopping mall. Signal bars, received power, voice quality and call drops follow free-space, log-distance and correlated log-normal shadowing models at 900 MHz or 3.5 GHz, with live narration in English or Arabic, a phone screen, a drive-test log and a received power chart.">
+<meta name="claude:search" content="An interactive simulation where a vector character on a phone call walks away from a cell tower through four realistic scenes: open countryside, a suburb, downtown high-rises and a shopping mall. Signal bars, received power, voice quality and call drops follow free-space, log-distance and correlated log-normal shadowing models at 900 MHz or 3.5 GHz, with live narration in English or Arabic, a phone screen, a drive-test log and a received power chart. A narrated tour in Egyptian Arabic, spoken with the device's text-to-speech voice and shown as subtitles, walks through each scene step by step.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Cairo:wght@500;600;700&display=swap" rel="stylesheet">
@@ -40,6 +40,17 @@ header p{margin:6px 0 0;color:#b9c4da;max-width:70ch;font-size:15.5px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .tabs button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#fff}
 .tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.hr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tourbtn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0a1630;border-color:#fff;font-size:16px;min-height:46px;padding:0 20px;box-shadow:0 6px 20px rgba(214,40,57,.35)}
+.tourbtn svg{width:20px;height:20px;color:var(--red)}
+.tourbtn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.tourbtn[aria-pressed=true] svg{color:#fff}
+.vrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;color:#b9c4da;font-size:14px}
+.vrow select{min-height:40px;border-radius:999px;padding:0 12px;background:#14203a;color:#fff;border:1px solid rgba(255,255,255,.2);max-width:min(320px,100%);font-family:Manrope,sans-serif}
+.vrow button{min-height:40px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#fff;font-family:Cairo,Manrope,sans-serif}
+.vrow button:disabled{opacity:.45;cursor:default}
+.vrow button[aria-pressed=true]{background:#2f6fe0;border-color:#2f6fe0}
+.nar.tour{font-family:Cairo,Manrope,sans-serif;font-size:17px;line-height:1.65;max-width:min(720px,calc(100% - 28px));background:rgba(6,12,28,.92);border-color:rgba(255,122,133,.55);left:auto;right:14px}
+.nar .hd{display:flex;align-items:center;gap:6px;font-size:13px;color:#ffb3b9;font-weight:700;margin-bottom:2px}
 .lang button{background:transparent;border-color:rgba(255,255,255,.3);color:#fff;min-height:40px}
 .lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
 </style>
@@ -50,7 +61,10 @@ header p{margin:6px 0 0;color:#b9c4da;max-width:70ch;font-size:15.5px}
     <p>Ali is on a call. As he walks away from the base station, the received power follows the same equations as our ECE 441 study — free space, log-distance and log-normal shadowing.</p>
     <div class="tabs" id="tabs" role="group" aria-label="Scenario"></div>
   </div>
-  <div class="lang seg" role="group" aria-label="Narration language" id="lang"><button data-l="en" aria-pressed="true">English</button> <button data-l="ar" aria-pressed="false" class="ar">عربي</button></div>
+  <div class="hr">
+    <button id="tourBtn" class="tourbtn ar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span>اسمع الشرح بالمصري</span></button>
+    <div class="lang seg" role="group" aria-label="Narration language" id="lang"><button data-l="en" aria-pressed="true">English</button> <button data-l="ar" aria-pressed="false" class="ar">عربي</button></div>
+  </div>
 </div></header>
 
 <style>
@@ -97,6 +111,12 @@ header p{margin:6px 0 0;color:#b9c4da;max-width:70ch;font-size:15.5px}
     <button id="seed">New route</button>
     <label for="scrub">Position <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Distance from tower"></label>
     <label for="spd">Speed <input type="range" id="spd" min="1" max="10" value="5"></label>
+  </div>
+  <div class="vrow ar" dir="rtl">
+    <span>صوت الشرح:</span><select id="tvoice" aria-label="صوت الشرح" dir="ltr"></select>
+    <button id="tmute" aria-pressed="false">كتم الصوت</button>
+    <button id="tnext" disabled>الخطوة اللي بعدها</button>
+    <span id="tstat"></span>
   </div>
 </div></div>
 
@@ -329,7 +349,7 @@ function guy(cx,gy,t,m){const sc=H*0.27/125,moving=st.play&&!(st.d>=SC[st.sc].ma
 const bars=m=>m>=25?4:m>=15?3:m>=7?2:m>=0?1:0;
 
 /* ---------- narration & speech ---------- */
-const L=()=>st.lang==='ar'?1:0;
+const L=()=>st.lang==='ar'?1:0;const now0=()=>performance.now();
 function narr(d,pr,m,x){const s=SC[st.sc],l=L(),D=l?fmtDa(d):fmtD(d),site=s.site[l],P=neg(pr.toFixed(1)),M=m.toFixed(1),Xs=Math.abs(x).toFixed(1),r=R50(st.f),pc=(pcov(d,st.f)*100).toFixed(0);
  if(d<s.max*0.035&&st.dir>0)return['intro',s.intro[l]];
  if(st.call!=='conn'&&m<0)return['drop',l?`الإشارة <b>${P} dBm</b>، أقل من حد الحساسية −100 dBm: <b>انقطاع</b>، والمكالمة وقعت.`:`Received power <b>${P} dBm</b> is below the −100 dBm sensitivity: <b>outage</b>, so the call drops.`];
@@ -371,21 +391,21 @@ function miniMap(){const s=SC[st.sc],stops=[];for(let i=0;i<=40;i++){const d=Mat
 
 /* ---------- UI ---------- */
 $('#tabs').innerHTML=SC.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===st.sc}">${s.name}</button>`).join('');
-function setSc(i){st.sc=i;st.d=10;st.dir=1;st.play=true;st.call='conn';st.callT=0;st.t0=performance.now();st.nk='';for(const b of $('#tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.i===i);$('#play').textContent='Pause';$('#dir').textContent='Walk back';build();realText()}
+function setSc(i,keep){if(!keep)stopTour();st.sc=i;st.d=10;st.dir=1;st.play=true;st.call='conn';st.callT=0;st.t0=performance.now();st.nk='';for(const b of $('#tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.i===i);$('#play').textContent='Pause';$('#dir').textContent='Walk back';build();realText()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSc(+b.dataset.i)});
-$('#freq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.f=+b.dataset.f;for(const x of $('#freq').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);logEv('Switched to '+fN(st.f));st.nk='';drawChart();miniMap()});
-$('#play').addEventListener('click',()=>{st.play=!st.play;$('#play').textContent=st.play?'Pause':'Play'});
-$('#dir').addEventListener('click',()=>{st.dir*=-1;st.play=true;$('#play').textContent='Pause';$('#dir').textContent=st.dir>0?'Walk back':'Walk away'});
+$('#freq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopTour();st.f=+b.dataset.f;for(const x of $('#freq').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);logEv('Switched to '+fN(st.f));st.nk='';drawChart();miniMap()});
+$('#play').addEventListener('click',()=>{if(tour.on){tour.paused=!tour.paused;try{tour.paused?speechSynthesis.pause():speechSynthesis.resume()}catch(e){}if(tour.paused)st.play=false;else if(!tour.busy)st.play=true;$('#play').textContent=tour.paused?'Play':'Pause';return}st.play=!st.play;$('#play').textContent=st.play?'Pause':'Play'});
+$('#dir').addEventListener('click',()=>{stopTour();st.dir*=-1;st.play=true;$('#play').textContent='Pause';$('#dir').textContent=st.dir>0?'Walk back':'Walk away'});
 $('#restart').addEventListener('click',()=>setSc(st.sc));
-$('#seed').addEventListener('click',()=>{st.seed++;build();st.nk=''});
-$('#scrub').addEventListener('input',e=>{st.d=Math.max(10,+e.target.value/1000*SC[st.sc].max);st.play=false;$('#play').textContent='Play'});
+$('#seed').addEventListener('click',()=>{stopTour();st.seed++;build();st.nk=''});
+$('#scrub').addEventListener('input',e=>{stopTour();st.d=Math.max(10,+e.target.value/1000*SC[st.sc].max);st.play=false;$('#play').textContent='Play'});
 $('#spd').addEventListener('input',e=>st.spd=+e.target.value);
 $('#lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lang=b.dataset.l;for(const x of $('#lang').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);st.nk='';st.bk='';realText()});
 let drag=null;const stage=$('#stage');
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,d:st.d};st.play=false;$('#play').textContent='Play'});
-window.addEventListener('pointermove',e=>{if(!drag)return;st.d=Math.max(10,Math.min(SC[st.sc].max,drag.d+(e.clientX-drag.x)/scale()))});
-window.addEventListener('pointerup',()=>drag=null);
-document.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(document.activeElement?.tagName||''))return;if(e.key===' '){e.preventDefault();$('#play').click()}if(e.key==='ArrowRight'){st.d=Math.min(SC[st.sc].max,st.d+SC[st.sc].max/100)}if(e.key==='ArrowLeft'){st.d=Math.max(10,st.d-SC[st.sc].max/100)}});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,d:st.d,moved:false}});
+window.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)<6&&!drag.moved)return;drag.moved=true;stopTour();st.d=Math.max(10,Math.min(SC[st.sc].max,drag.d+(e.clientX-drag.x)/scale()))});
+window.addEventListener('pointerup',()=>{if(drag&&drag.moved){st.play=false;$('#play').textContent='Play'}drag=null});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(document.activeElement?.tagName||''))return;if(e.key===' '){e.preventDefault();$('#play').click()}if(e.key==='ArrowRight'){stopTour();st.d=Math.min(SC[st.sc].max,st.d+SC[st.sc].max/100)}if(e.key==='ArrowLeft'){stopTour();st.d=Math.max(10,st.d-SC[st.sc].max/100)}});
 function realText(){const s=SC[st.sc];$('#real').innerHTML=s.real.map(x=>`<li>${x}</li>`).join('')}
 const TRY=[['Downtown at 3.5 GHz','Find where the 5G call drops; compare with 900 MHz on the same route.',2,3.5e9],['Countryside, 5 km','Walk all the way out: free space keeps the call alive.',0,900e6],['Mall, small cell','See how fast walls eat the signal indoors.',3,900e6],['Downtown, new route','Press New route a few times: the drop point moves because shadowing is random.',2,900e6]];
 $('#tries').innerHTML=TRY.map((t,i)=>`<button data-i="${i}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join('');
@@ -393,14 +413,111 @@ $('#tries').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 /* ---------- main loop ---------- */
 const nar=$('#nar'),bub=$('#bub');let last=performance.now(),uiT=0;
+/* ---------- Egyptian Arabic voice tour ---------- */
+const ONES=['صفر','واحد','اتنين','تلاتة','أربعة','خمسة','ستة','سبعة','تمانية','تسعة','عشرة','حداشر','اتناشر','تلاتاشر','أربعتاشر','خمستاشر','ستاشر','سبعتاشر','تمنتاشر','تسعتاشر'];
+const TENS=['','','عشرين','تلاتين','أربعين','خمسين','ستين','سبعين','تمانين','تسعين'];
+const HUND=['','مية','ميتين','تلتمية','ربعمية','خمسمية','ستمية','سبعمية','تمنمية','تسعمية'];
+const THS=['','','','تلات','أربع','خمس','ست','سبع','تمن','تسع','عشر'];
+const w99=n=>n<20?ONES[n]:(n%10?ONES[n%10]+' و'+TENS[Math.floor(n/10)]:TENS[n/10]);
+function words(n){n=Math.round(Math.abs(n));if(n<100)return w99(n);if(n<1000){const h=Math.floor(n/100),r=n%100;return HUND[h]+(r?' و'+w99(r):'')}const t=Math.floor(n/1000),r=n%1000,T=t===1?'ألف':t===2?'ألفين':t<=10?THS[t]+' تلاف':w99(t)+' ألف';return T+(r?' و'+words(r):'')}
+const FS={dbm:v=>(Math.round(v)<0?'سالب ':'')+words(v)+' دي بي إم',db:v=>(Math.round(v)<0?'سالب ':'')+words(v)+' ديسيبل',d:m=>words(Math.round(m/10)*10)+' متر',p:v=>words(v)+' في المية'};
+const FC={dbm:v=>`<span class="ltr">${neg(Math.round(v))} dBm</span>`,db:v=>`<span class="ltr">${neg(Math.round(v))} dB</span>`,d:m=>`<span class="ltr">${fmtD(Math.round(m/10)*10)}</span>`,p:v=>`<span class="ltr">${Math.round(v)}%</span>`};
+const tour={on:false,i:0,q:[],busy:false,paused:false,mute:false,pass:0,dropSaid:false,recSaid:false,drop0:null,prevCall:'conn',tm:null,finish:null};
+const callNow=(o,F,a,b,c)=>o.call!=='conn'?a:tour.dropSaid?b:c;
+const TOURS=[
+ {steps:[
+  {t:10,s:(o,F)=>`أهلاً يا باشمهندس! بص معايا، إحنا دلوقتي في الريف. ده علي، ماسك موبايله وبيكلم صاحبه أحمد، وواقف جنب برج المحمول على طول. فوق البرج فيه تلات هوائيات، كل واحد فيهم بيغطي ناحية.`},
+  {t:10,s:(o,F)=>`الإشارة عند علي دلوقتي ${F.dbm(o.pr)}. الموبايل محتاج على الأقل ${F.dbm(-100)} عشان المكالمة تشتغل، يعني علي معاه هامش ${F.db(o.m)}. الشبكة فل الفل.`},
+  {t:300,s:(o,F)=>`علي بدأ يمشي. لاحظ إن مفيش حاجة بينه وبين البرج، لا عماير ولا حيطان. ده اللي بنسميه الفضاء الحر، والأُس إن بتاعه بيساوي اتنين.`},
+  {t:1000,s:(o,F)=>`دلوقتي علي بعد كيلو كامل عن البرج، والإشارة نزلت لـ ${F.dbm(o.pr)}. في الفضاء الحر، كل ما المسافة تتضرب في عشرة، الفقد بيزيد عشرين ديسيبل بس، عشان كده الإشارة بتنزل بالراحة.`},
+  {t:3000,s:(o,F)=>`علي بعد ${F.d(o.d)}، وبيتكلم عادي جداً، والهامش لسه ${F.db(o.m)}. ومفيش تظليل هنا خالص، فالإشارة مش بتتهز، بتنزل في خط ناعم.`},
+  {t:'end',s:(o,F)=>`وصلنا لآخر الطريق، ${F.d(o.d)} من البرج، والمكالمة لسه شغالة! الإشارة ${F.dbm(o.pr)}. عشان كده شركات المحمول بتستخدم تسعمية ميجا في الأرياف، برج واحد بيغطي مسافة كبيرة جداً.`},
+  {t:'end',s:(o,F)=>`طب لو كنا على تلاتة ونص جيجا، اللي هو الفايف جي؟ الفقد بيزيد حوالي اتناشر ديسيبل في كل حتة، فالإشارة هنا كانت هتبقى ${F.dbm(o.pr35)}. لسه شغالة، بس أضعف بكتير. ودي كانت حالة الريف.`}],
+  drop:(o,F)=>`المكالمة وقعت على بعد ${F.d(o.d)}، لأن الإشارة نزلت تحت ${F.dbm(-100)}.`,
+  rec:(o,F)=>`الشبكة رجعت تاني على بعد ${F.d(o.d)}.`},
+ {steps:[
+  {t:10,s:(o,F)=>`دلوقتي إحنا في حي سكني، بيوت دورين وتلاتة، وشجر على الجنبين. علي لسه جنب البرج، والإشارة ${F.dbm(o.pr)}، يعني ممتازة.`},
+  {t:250,s:(o,F)=>`شايف البيوت والشجر دول؟ كل واحد فيهم بياخد حتة من الإشارة. عشان كده الأُس إن هنا بقى تلاتة، يعني الفقد بيزيد تلاتين ديسيبل كل ما المسافة تتضرب في عشرة، بدل عشرين في الريف.`},
+  {t:700,s:(o,F)=>`خد بالك من حاجة مهمة: الإشارة مش بتنزل بنعومة، ساعات تعلى شوية وساعات توطى. ده اسمه التظليل. هنا سيجما بتاعته أربعة ديسيبل بس، فتأثيره خفيف. الإشارة دلوقتي ${F.dbm(o.pr)}.`},
+  {t:1300,s:(o,F)=>o.call==='conn'?`علي دلوقتي على بعد ${F.d(o.d)}، والهامش ${F.db(o.m)}. المكالمة لسه ماسكة، بس الهامش بيخلص.`:`علي دلوقتي على بعد ${F.d(o.d)}، والإشارة ${F.dbm(o.pr)}، والموبايل لسه بيدور على شبكة.`},
+  {t:'edge',s:(o,F)=>`دي حافة الخلية لتسعمية ميجا، حوالي ألف وتسعمية متر. هنا متوسط الإشارة بيساوي ${F.dbm(-100)} بالظبط، يعني من هنا ورايح أكتر من نص الأماكن مش هيبقى فيها شبكة.`},
+  {t:'end',s:(o,F)=>`الخلاصة يا باشمهندس: في الحي السكني تسعمية ميجا بتغطي حوالي ألفين متر. لو كنا على تلاتة ونص جيجا، الحافة كانت هتبقى عند سبعمية وخمسة وسبعين متر بس. جرّب بنفسك ودوس على تلاتة ونص جيجا.`}],
+  drop:(o,F)=>`وأهو! المكالمة وقعت على بعد ${F.d(o.d)}. الإشارة نزلت تحت ${F.dbm(-100)}، وده الحد اللي الموبايل يقدر يشتغل عليه، وعلي بيقول ألو ألو ومحدش سامعه.`,
+  rec:(o,F)=>`شايف؟ الشبكة رجعت تاني على بعد ${F.d(o.d)}. في المكان ده الطريق مفتوح أكتر ناحية البرج، فالتظليل جه في صالحنا. بس ده حظ، مينفعش نصمم الشبكة عليه.`},
+ {steps:[
+  {t:10,s:(o,F)=>`دلوقتي بقى إحنا في وسط البلد، وده أهم سيناريو في المشروع بتاعنا. البرج هنا مش على الأرض، ده فوق سطح العمارة اللي ورا علي. الإشارة عنده دلوقتي ${F.dbm(o.pr)}.`},
+  {t:150,s:(o,F)=>`بص على العماير العالية دي. كل عمارة بتعمل ضل للإشارة، بالظبط زي ما بتعمل ضل للشمس. عشان كده الأُس هنا تلاتة ونص، والتظليل قوي، سيجما بتاعته تمانية ديسيبل.`},
+  {t:350,s:(o,F)=>`علي على بعد ${F.d(o.d)}، والإشارة ${F.dbm(o.pr)}. لاحظ إن العماير الأطول في الرسمة موجودة في الأماكن اللي الإشارة بتقع فيها أكتر. لما علي يعدي وراها، الإشارة بتوطى فجأة.`},
+  {t:'edge',s:(o,F)=>`دي حافة الخلية لتسعمية ميجا، حوالي ستمية وخمسين متر، وده نفس الرقم اللي طلع في نتايجنا. هنا متوسط الإشارة ${F.dbm(-100)} بالظبط. `+callNow(o,F,'والمكالمة واقعة دلوقتي، لأن التظليل بيخلي في أماكن الإشارة فيها أضعف من المتوسط.','والمكالمة وقعت قبل كده ورجعت، وده كله بسبب التظليل.','وعلي لسه ماسك الخط، بس أي عمارة كمان ممكن تقطعه.')},
+  {t:1000,s:(o,F)=>`على بعد كيلو، حوالي ${F.p(o.pc)} بس من الأماكن فيها شبكة. يعني لو وقفت في خمس أماكن مختلفة على نفس المسافة، غالباً مكان واحد بس اللي هيشتغل.`},
+  {t:'end',s:(o,F)=>`وصلنا لآخر الشارع. تعالى نعمل حاجة حلوة: هرجّع علي لأول الشارع، ونمشي نفس الطريق بالظبط، بس المرة دي على تلاتة ونص جيجا، اللي هو الفايف جي.`,a:()=>{st.f=3.5e9;syncFreq();st.d=10;st.dir=1;st.call='conn';st.callT=0;tour.pass=1;tour.dropSaid=false;tour.recSaid=false;tour.prevCall='conn';logEv('Restart at 3.5 GHz');drawChart();miniMap()}},
+  {t:120,s:(o,F)=>`دلوقتي إحنا على الفايف جي، ونفس الطريق بالظبط. الإشارة هنا ${F.dbm(o.pr)}، يعني أضعف بحوالي اتناشر ديسيبل من تسعمية ميجا في نفس المكان. بص على عدد الشَرط على الموبايل.`},
+  {t:'edge',s:(o,F)=>`دي حافة الخلية للفايف جي، حوالي تلتمية متر بس، يعني أقل من نص تسعمية ميجا. `+callNow(o,F,'والمكالمة واقعة.','والمكالمة وقعت قبل ما نوصل هنا كمان.','وعلي لسه ماسك بالعافية.')},
+  {t:650,s:(o,F)=>`في نفس المكان اللي كان حافة الخلية على تسعمية ميجا، الفايف جي تقريباً مالوش وجود. الإشارة ${F.dbm(o.pr)}، وحوالي ${F.p(o.pc)} بس من الأماكن هنا فيها شبكة.`},
+  {t:800,s:(o,F)=>`عشان كده الشركات بتستخدم الترددين مع بعض: تسعمية ميجا للتغطية، وتلاتة ونص جيجا للسرعة والسعة. وده بالظبط الاستنتاج اللي وصلنا له في المشروع.`}],
+  drop:(o,F)=>tour.pass===0?`وقعت المكالمة! علي على بعد ${F.d(o.d)}، والإشارة نزلت تحت ${F.dbm(-100)}. `+(o.x>3?`السبب هنا عمارة واقفة في السكة، التظليل زوّد ${F.db(o.x)} فقد زيادة.`:`المسافة نفسها خلت الفقد أكبر من اللي الموبايل يستحمله.`):`شايف؟ على الفايف جي المكالمة وقعت بدري جداً، على بعد ${F.d(o.d)} بس.`+(tour.drop0?` وعلى تسعمية ميجا كانت ماسكة لحد ${F.d(tour.drop0)}.`:''),
+  rec:(o,F)=>`الشبكة رجعت تاني على بعد ${F.d(o.d)}! في المكان ده الشارع مفتوح ناحية البرج. ودي اللي بنسميها جيوب تغطية، بس مينفعش نعتمد عليها.`},
+ {steps:[
+  {t:10,s:(o,F)=>`آخر سيناريو: إحنا جوه مول. هنا مفيش برج، فيه خلية صغيرة في السقف اسمها سمول سيل. علي واقف تحتها تقريباً، والإشارة ${F.dbm(o.pr)}.`},
+  {t:40,s:(o,F)=>`جوه المباني الإشارة بتعدي من حيطان وفتارين إزاز وأعمدة. عشان كده الأُس إن هنا أربعة، يعني الفقد بيزيد أربعين ديسيبل كل ما المسافة تتضرب في عشرة، ده ضعف الريف.`},
+  {t:90,s:(o,F)=>`شايف الإشارة بتتهز إزاي؟ التظليل هنا أقوى حاجة، سيجما بتاعته عشرة ديسيبل، وبيتغير كل كام متر لما علي يعدي من محل لمحل. الإشارة دلوقتي ${F.dbm(o.pr)}.`},
+  {t:'edge',s:(o,F)=>`حافة الخلية هنا حوالي تلتمية متر بس لتسعمية ميجا، ومية وخمسين متر للفايف جي. عشان كده المولات والمطارات والمستشفيات بيتركب فيها سمول سيلز كتير، أو نظام هوائيات موزعة اسمه داس.`},
+  {t:'end',s:(o,F)=>`ودي كانت الأربع سيناريوهات يا باشمهندس. نفس المعادلة في كل حتة، بس اللي بيفرق هو البيئة، والتردد، والتظليل. ودي خلاصة المشروع كله.`}],
+  drop:(o,F)=>`المكالمة وقعت على بعد ${F.d(o.d)} بس! جوه المباني المسافات قصيرة جداً، وحيطة خرسانة واحدة ممكن تاخد أكتر من عشرة ديسيبل وتقطع الشبكة.`,
+  rec:(o,F)=>`الإشارة رجعت لما علي عدّى من ممر مفتوح. جوه المباني الشبكة بتروح وتيجي كل كام متر.`}];
+let VOICES=[];
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pickVoices(){const stat=$('#tstat');if(!('speechSynthesis' in window)){stat.textContent='المتصفح ده مش بيدعم الصوت، الشرح هيظهر مكتوب بس.';return}
+ const sc=v=>(/ar[-_]EG/i.test(v.lang)?4:0)+(/salma|shakir|hoda/i.test(v.name)?2:0)+(/natural|online|neural/i.test(v.name)?2:0);
+ VOICES=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));
+ const sel=$('#tvoice');let keep=sel.value;if(!keep){try{keep=localStorage.getItem('walkVoice')||''}catch(e){}}
+ sel.innerHTML=VOICES.map(v=>`<option value="${escH(v.name)}">${escH(v.name)} · ${escH(v.lang)}</option>`).join('')+`<option value="__none">من غير صوت · ترجمة مكتوبة بس</option>`;
+ if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;
+ stat.textContent=!VOICES.length?'مفيش صوت عربي على الجهاز ده، فالشرح هيظهر مكتوب بس. للصوت المصري افتح الموقع من متصفح Microsoft Edge.':VOICES.some(v=>/ar[-_]EG/i.test(v.lang))?'صوت مصري جاهز.':'الصوت المتاح عربي بس مش مصري. لصوت مصري طبيعي افتح الموقع من Microsoft Edge.'}
+const voiceSel=()=>{const n=$('#tvoice').value;if(n==='__none')return null;return VOICES.find(v=>v.name===n)||VOICES[0]||null};
+function say(text,done){let fin=false;const finish=()=>{if(fin)return;fin=true;clearInterval(tour.tm);tour.finish=null;done()};tour.finish=finish;
+ const v=tour.mute?null:voiceSel();let left;
+ if(!v||!('speechSynthesis' in window)){left=Math.max(3500,text.length*70)}
+ else{try{speechSynthesis.cancel();const parts=text.match(/[^.!؟?]+[.!؟?]*/g).map(x=>x.trim()).filter(Boolean);
+   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.voice=v;u.lang=v.lang;u.rate=1;u.pitch=1;if(i===parts.length-1){u.onend=finish;u.onerror=finish}speechSynthesis.speak(u)});left=text.length*140+6000}
+  catch(e){left=Math.max(3500,text.length*70)}}
+ tour.tm=setInterval(()=>{if(!tour.paused)left-=200;if(left<=0)finish()},200)}
+const SPK='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+function snap(){const d=st.d,pr=Pr(d,st.f);return{d,pr,m:pr-PMIN,x:Xat(d),pc:pcov(d,st.f)*100,pr35:PT-PLm(d,3.5e9)-Xat(d),call:st.call}}
+function speakStep(fn,act){const o=snap(),sp=fn(o,FS),cap=fn(o,FC);if(!sp){if(act)act();return}
+ tour.busy=true;st.play=false;nar.className='nar tour';nar.dir='rtl';nar.innerHTML=`<div class="hd">${SPK}<span>شرح بالمصري · ${SC[st.sc].ar}</span></div>${cap}`;
+ say(sp,()=>{tour.busy=false;if(!tour.on)return;if(act)act();if(st.d<SC[st.sc].max-0.5&&!tour.paused)st.play=true;$('#play').textContent=tour.paused?'Play':'Pause'})}
+function tourTick(){if(tour.busy||tour.paused)return;const T=TOURS[st.sc],end=st.d>=SC[st.sc].max-0.5;
+ if(tour.q.length){const k=tour.q.shift();if(k==='drop'){tour.dropSaid=true;if(tour.pass===0)tour.drop0=st.d}else tour.recSaid=true;speakStep(T[k]);return}
+ const step=T.steps[tour.i];if(!step){endTour();return}
+ const t=step.t,go=typeof t==='number'?st.d>=t||end:t==='edge'?st.d>=R50(st.f)||end:end;
+ if(go){tour.i++;speakStep(step.s,step.a)}}
+function tourWatch(){if(!tour.on)return;if(st.call!=='conn'&&tour.prevCall==='conn'&&!tour.dropSaid&&!tour.q.includes('drop'))tour.q.push('drop');
+ if(st.call==='conn'&&tour.prevCall!=='conn'&&tour.dropSaid&&!tour.recSaid&&!tour.q.includes('rec'))tour.q.push('rec');tour.prevCall=st.call;tourTick()}
+function tourBtnState(){const b=$('#tourBtn');b.setAttribute('aria-pressed',tour.on);b.querySelector('span').textContent=tour.on?'إيقاف الشرح':'اسمع الشرح بالمصري';$('#tnext').disabled=!tour.on}
+function endTour(){tour.on=false;tour.busy=false;tour.hold=performance.now()+6000;tourBtnState()}
+function stopTour(){if(!tour.on&&!tour.busy)return;tour.on=false;tour.busy=false;tour.paused=false;try{speechSynthesis.cancel()}catch(e){}clearInterval(tour.tm);tour.finish=null;nar.className='nar';st.nk='';tourBtnState()}
+function startTour(){pickVoices();try{speechSynthesis.cancel()}catch(e){}
+ st.seed=42;st.f=900e6;syncFreq();st.lang='ar';st.bk='';for(const x of $('#lang').querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.l==='ar');
+ setSc(st.sc,true);st.spd=4;$('#spd').value=4;
+ Object.assign(tour,{on:true,i:0,q:[],busy:false,paused:false,pass:0,dropSaid:false,recSaid:false,drop0:null,prevCall:'conn'});tourBtnState()}
+function syncFreq(){for(const x of $('#freq').querySelectorAll('button'))x.setAttribute('aria-pressed',+x.dataset.f===st.f)}
+$('#tourBtn').addEventListener('click',()=>{tour.on?stopTour():startTour()});
+$('#tnext').addEventListener('click',()=>{if(tour.finish){try{speechSynthesis.cancel()}catch(e){}tour.finish()}});
+$('#tmute').addEventListener('click',e=>{tour.mute=!tour.mute;e.currentTarget.setAttribute('aria-pressed',tour.mute);e.currentTarget.textContent=tour.mute?'شغّل الصوت':'كتم الصوت';if(tour.mute){try{speechSynthesis.cancel()}catch(err){}}});
+$('#tvoice').addEventListener('change',e=>{try{localStorage.setItem('walkVoice',e.target.value)}catch(err){}});
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=pickVoices;
+pickVoices();
+
 function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const s=SC[st.sc];
- if(st.play&&!drag){st.d+=st.dir*dt*s.max/120*st.spd;if(st.d>=s.max){st.d=s.max;st.play=false;$('#play').textContent='Play';logEv('End of route')}if(st.d<=10){st.d=10;if(st.dir<0){st.play=false;$('#play').textContent='Play'}}}
+ if(st.play&&!(drag&&drag.moved)){st.d+=st.dir*dt*s.max/120*st.spd;if(st.d>=s.max){st.d=s.max;st.play=false;$('#play').textContent='Play';logEv('End of route')}if(st.d<=10){st.d=10;if(st.dir<0){st.play=false;$('#play').textContent='Play'}}}
  const pr=Pr(st.d,st.f),m=pr-PMIN,x=Xat(st.d);
  /* call state machine */
  if(st.call==='conn'&&m<0){st.call='drop';st.dropAt=t;logEv('Call dropped')}
  else if(st.call==='drop'&&t-st.dropAt>1500){st.call='srch';logEv('Searching for network')}
  if(st.call!=='conn'){if(m>=2){if(!st.okSince)st.okSince=t;if(t-st.okSince>1200){st.call='conn';st.callT=0;st.okSince=0;st.backT=t;logEv('Call re-established')}}else st.okSince=0}
  if(st.call==='conn')st.callT+=dt;
+ tourWatch();
  fit0();const sc=scene(t),g=guy(sc.cx,sc.gy,t,m);
  /* link line */
  ctx.save();ctx.setLineDash([6,7]);ctx.lineDashOffset=-t/40;ctx.lineWidth=2.2;ctx.strokeStyle=st.call==='conn'?sigCol(m):'rgba(214,40,57,.6)';ctx.globalAlpha=0.75;ctx.beginPath();ctx.moveTo(sc.ant.ax,sc.ant.ay);ctx.quadraticCurveTo((sc.ant.ax+g.px)/2,Math.min(sc.ant.ay,g.py)-30,g.px,g.py);ctx.stroke();ctx.restore();
@@ -408,8 +525,9 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const s=SC[st.sc]
  if(t-uiT>110){uiT=t;ui(pr,m,x,g)}
  requestAnimationFrame(frame)}
 let fitted=false;function fit0(){if(!fitted||!W){fit();fitted=true}}
-function ui(pr,m,x,g){const s=SC[st.sc],l=L();
- let [k,txt]=narr(st.d,pr,m,x);if(l)txt=txt.replace(/(−?\d[\d.,]*(?:\s?(?:dBm|dB|MHz|GHz|كم|م|%))?)/g,'<span class="ltr">$1</span>').replace(/σ/g,'<span class="ltr">σ</span>');const now=performance.now();if(k!==st.nk&&(now-st.nT>1400||k==='drop'||k==='intro'||!st.nk)){st.nk=k;st.nT=now;nar.innerHTML=txt;nar.dir=l?'rtl':'ltr'}
+function ui(pr,m,x,g){const s=SC[st.sc],l=L(),now=performance.now();
+ if(!tour.on&&!tour.busy&&now0()>(tour.hold||0)){if(nar.classList.contains('tour')){nar.className='nar';st.nk=''}
+ let [k,txt]=narr(st.d,pr,m,x);if(l)txt=txt.replace(/(−?\d[\d.,]*(?:\s?(?:dBm|dB|MHz|GHz|كم|م|%))?)/g,'<span class="ltr">$1</span>').replace(/σ/g,'<span class="ltr">σ</span>');if(k!==st.nk&&(now-st.nT>1400||k==='drop'||k==='intro'||!st.nk)){st.nk=k;st.nT=now;nar.innerHTML=txt;nar.dir=l?'rtl':'ltr'}}
  let bk=st.call==='drop'?'drop':st.call==='srch'?'srch':(st.backT&&now-st.backT<2500)?'back':m>=20?'ex':m>=10?'gd':m>=3?'fr':'pr';
  if(bk!==st.bk&&(now-(st.bT||0)>1200||bk==='drop')){st.bk=bk;st.bT=now;bub.textContent=SAY[bk][l];bub.dir=l?'rtl':'ltr';bub.classList.toggle('ar',!!l);bub.classList.toggle('bad',['drop','srch','pr'].includes(bk))}
  bub.style.left=g.px+'px';bub.style.top=(g.top-34)+'px';
