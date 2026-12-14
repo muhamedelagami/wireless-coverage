@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Walk away from the tower</title>
-<meta name="claude:search" content="An interactive simulation where a vector character on a phone call walks away from a cell tower through four realistic scenes: open countryside, a suburb, downtown high-rises and a shopping mall. Signal bars, received power, voice quality and call drops follow free-space, log-distance and correlated log-normal shadowing models at 900 MHz or 3.5 GHz, with live narration in English or Arabic, a phone screen, a drive-test log and a received power chart. In the voice mode Ali himself talks on the phone in Egyptian Arabic about the wireless propagation project, notices the signal weakening, explains the physics, walks back to the tower when the call drops and explains why the voice returns, using the device's text-to-speech voice with subtitles and phone tones.">
+<meta name="claude:search" content="An interactive simulation where a vector character on a phone call walks away from a cell tower through four realistic scenes: open countryside, a suburb, downtown high-rises and a shopping mall. Signal bars, received power, voice quality and call drops follow free-space, log-distance and correlated log-normal shadowing models at 900 MHz or 3.5 GHz, with live narration in English or Arabic, a phone screen, a drive-test log and a received power chart. In the voice mode Ali himself talks on the phone in Modern Standard Arabic, keeping the English technical terms, about the wireless propagation project, notices the signal weakening, explains the physics, walks back to the tower when the call drops and explains why the voice returns, using the device's text-to-speech voice with subtitles and phone tones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Cairo:wght@500;600;700&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@ header p{margin:6px 0 0;color:#b9c4da;max-width:70ch;font-size:15.5px}
     <div class="tabs" id="tabs" role="group" aria-label="Scenario"></div>
   </div>
   <div class="hr">
-    <button id="tourBtn" class="tourbtn ar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span>اسمع علي بيشرح المشروع</span></button>
+    <button id="tourBtn" class="tourbtn ar" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span>استمع إلى شرح علي للمشروع</span></button>
     <div class="lang seg" role="group" aria-label="Narration language" id="lang"><button data-l="en" aria-pressed="true">English</button> <button data-l="ar" aria-pressed="false" class="ar">عربي</button></div>
   </div>
 </div></header>
@@ -115,7 +115,7 @@ header p{margin:6px 0 0;color:#b9c4da;max-width:70ch;font-size:15.5px}
   <div class="vrow ar" dir="rtl">
     <span>صوت علي:</span><select id="tvoice" aria-label="صوت علي" dir="ltr"></select>
     <button id="tmute" aria-pressed="false">كتم الصوت</button>
-    <button id="tnext" disabled>الخطوة اللي بعدها</button>
+    <button id="tnext" disabled>الجملة التالية</button>
     <span id="tstat"></span>
   </div>
 </div></div>
@@ -220,16 +220,16 @@ const $=s=>document.querySelector(s);
 const C=3e8,PMIN=-100,PT=30;
 const SC=[
  {name:'Countryside',ar:'ريف مفتوح',n:2,s:0,max:5000,dc:200,site:['tower','البرج'],blk:['',''],
-  intro:['Open countryside with a clear line of sight to a rural macro tower. Almost nothing in the way: <b>n = 2</b>, no shadowing. Watch how far the call survives.','ريف مفتوح والبرج قدامه على طول من غير عوائق: <b>n = 2</b> ومفيش تظليل. شوف المكالمة هتفضل شغالة لحد فين.'],
+  intro:['Open countryside with a clear line of sight to a rural macro tower. Almost nothing in the way: <b>n = 2</b>, no shadowing. Watch how far the call survives.','ريف مفتوح والبرج في مرمى البصر دون أي عوائق: <b>n = 2</b> ولا يوجد shadowing. لنرَ إلى أي مدى يستمر الاتصال.'],
   real:['Rural macro sites sit on 30–50 m lattice towers with three sector panels, like the one drawn here.','With a clear line of sight the path-loss exponent stays close to the free-space value of 2.','Even 5 km away the signal is still strong, which is why 900 MHz is the classic coverage band for rural areas.']},
- {name:'Suburb',ar:'حي سكني',n:3,s:4,max:3000,dc:100,site:['tower','البرج'],blk:['A row of houses and trees','صف بيوت وشجر'],
-  intro:['A residential suburb: low houses and trees stand between Ali and the tower. <b>n = 3</b>, <b>σ = 4 dB</b>.','حي سكني: بيوت واطية وشجر بين علي والبرج. <b>n = 3</b> و <b>σ = 4 dB</b>.'],
+ {name:'Suburb',ar:'حي سكني',n:3,s:4,max:3000,dc:100,site:['tower','البرج'],blk:['A row of houses and trees','صف من المنازل والأشجار'],
+  intro:['A residential suburb: low houses and trees stand between Ali and the tower. <b>n = 3</b>, <b>σ = 4 dB</b>.','حي سكني: منازل منخفضة وأشجار بين علي والبرج. <b>n = 3</b> و <b>σ = 4 dB</b>.'],
   real:['Roofs and foliage block the direct path, so power falls 30 dB per decade instead of 20.','Shadowing is mild (σ = 4 dB) and changes slowly: neighbouring spots on the street see similar signal.','At 3.5 GHz the same street loses coverage far earlier, a gap that operators usually fill with the low band.']},
- {name:'Downtown',ar:'وسط البلد',n:3.5,s:8,max:1500,dc:50,site:['rooftop site','موقع السطح'],blk:['A high-rise','عمارة عالية'],
-  intro:['Downtown: dense high-rises block and reflect the signal from a rooftop site. <b>n = 3.5</b>, <b>σ = 8 dB</b> — the urban case behind our main results.','وسط البلد: عمارات عالية بتحجب الإشارة وتعكسها، والهوائي فوق سطح عمارة. <b>n = 3.5</b> و <b>σ = 8 dB</b>، ودي الحالة اللي عليها نتايجنا الأساسية.'],
+ {name:'Downtown',ar:'وسط المدينة',n:3.5,s:8,max:1500,dc:50,site:['rooftop site','الموقع المثبت فوق السطح'],blk:['A high-rise','مبنى مرتفع'],
+  intro:['Downtown: dense high-rises block and reflect the signal from a rooftop site. <b>n = 3.5</b>, <b>σ = 8 dB</b> — the urban case behind our main results.','وسط المدينة: مبانٍ مرتفعة تحجب الإشارة وتعكسها، والهوائي مثبت فوق سطح أحد المباني. <b>n = 3.5</b> و <b>σ = 8 dB</b>، وهي الحالة التي بُنيت عليها نتائجنا الرئيسية.'],
   real:['Urban sites are mounted on rooftops; buildings taller than the antenna cast deep radio shadows.','The tallest buildings in the drawing sit where the simulated shadowing loss is largest.','Shadowing is correlated over about 50 m, so outages come in patches, not single points.']},
- {name:'Shopping mall',ar:'مول',n:4,s:10,max:400,dc:6,site:['small cell','الخلية الصغيرة'],blk:['Concrete walls and shop fronts','حيطان خرسانة وفتارين'],
-  intro:['Inside a shopping mall served by an indoor small cell on the ceiling. Every wall and shop front adds loss: <b>n = 4</b>, <b>σ = 10 dB</b>.','جوه مول، والتغطية جاية من خلية صغيرة في السقف. كل حيطة وفاترينة بتزود الفقد: <b>n = 4</b> و <b>σ = 10 dB</b>.'],
+ {name:'Shopping mall',ar:'مركز تجاري',n:4,s:10,max:400,dc:6,site:['small cell','الـ small cell'],blk:['Concrete walls and shop fronts','جدران خرسانية وواجهات المحلات'],
+  intro:['Inside a shopping mall served by an indoor small cell on the ceiling. Every wall and shop front adds loss: <b>n = 4</b>, <b>σ = 10 dB</b>.','داخل مركز تجاري، والتغطية من small cell مثبتة في السقف. كل جدار وواجهة يزيدان الفقد: <b>n = 4</b> و <b>σ = 10 dB</b>.'],
   real:['Indoor coverage is usually delivered by small cells or a distributed antenna system mounted on the ceiling.','Walls, floors and glass make power fall 40 dB per decade, so the useful range shrinks to a few hundred metres.','Shadowing changes every few metres as you pass doorways and partitions.']}];
 const st={sc:2,f:900e6,d:10,dir:1,play:true,seed:42,lang:'en',spd:5,t0:performance.now(),callT:0,call:'conn',tState:0,okSince:0,nk:'',nT:0,bk:'',lastLog:'',edgeSeen:{},log:[]};
 const pl0=f=>20*Math.log10(4*Math.PI*f/C);
@@ -352,17 +352,17 @@ const bars=m=>m>=25?4:m>=15?3:m>=7?2:m>=0?1:0;
 const L=()=>st.lang==='ar'?1:0;const now0=()=>performance.now();
 function narr(d,pr,m,x){const s=SC[st.sc],l=L(),D=l?fmtDa(d):fmtD(d),site=s.site[l],P=neg(pr.toFixed(1)),M=m.toFixed(1),Xs=Math.abs(x).toFixed(1),r=R50(st.f),pc=(pcov(d,st.f)*100).toFixed(0);
  if(d<s.max*0.035&&st.dir>0)return['intro',s.intro[l]];
- if(st.call!=='conn'&&m<0)return['drop',l?`الإشارة <b>${P} dBm</b>، أقل من حد الحساسية −100 dBm: <b>انقطاع</b>، والمكالمة وقعت.`:`Received power <b>${P} dBm</b> is below the −100 dBm sensitivity: <b>outage</b>, so the call drops.`];
- if(st.call!=='conn')return['srch',l?`الإشارة رجعت فوق −100 dBm (<b>${P} dBm</b>)، والموبايل بيدور على الشبكة. على المسافة دي <b>${pc}%</b> بس من الأماكن فيها تغطية.`:`Back above −100 dBm (<b>${P} dBm</b>) and the phone is re-attaching. At this distance only <b>${pc}%</b> of locations have service.`];
- if(s.s&&x>=Math.max(4,0.8*s.s)&&m<14)return['sl',l?`${s.blk[1]} في السكة: التظليل زوّد <b>${Xs} dB</b> فقد زيادة هنا.`:`${s.blk[0]} in the way: shadowing adds <b>${Xs} dB</b> of extra loss right here.`];
- if(s.s&&x<=-0.8*s.s&&d>r&&m>=0)return['sg',l?`مكان محظوظ: طريق مفتوح ناحية ${site} ادّى مكسب تظليل <b>${Xs} dB</b>، فالخدمة شغالة بعد حافة الخلية.`:`Lucky spot: an open path towards the ${site} gives <b>${Xs} dB</b> of shadowing gain, so there is service beyond the mean cell edge.`];
- if(Math.abs(d-r)<r*0.04&&r<s.max)return['edge',l?`دي <b>حافة الخلية المتوسطة</b> (${fmtDa(r)} عند ${fN(st.f)}): بعد كده أكتر من نص الأماكن مفيهاش تغطية.`:`This is the <b>mean cell edge</b> (${fmtD(r)} at ${fN(st.f)}): beyond it, more than half of locations are in outage.`];
- if(m>=20)return['ex',l?`على بعد ${D} من ${site}: الإشارة <b>${P} dBm</b>، أعلى من حد الحساسية بـ <b>${M} dB</b>. الشبكة فل والصوت HD.`:`${D} from the ${site}: received power <b>${P} dBm</b>, <b>${M} dB</b> above the −100 dBm sensitivity. Full bars, HD voice.`];
- if(m>=10)return['gd',l?`الفقد بيزيد <b>${(10*s.n).toFixed(0)} dB</b> كل ما المسافة تتضرب في 10. لسه فيه هامش <b>${M} dB</b> والمكالمة ثابتة.`:`Path loss grows by <b>${(10*s.n).toFixed(0)} dB</b> per decade of distance. Still <b>${M} dB</b> of margin, so the call is solid.`];
- if(m>=3)return['fr',l?`الهامش نزل لـ <b>${M} dB</b>. أي عائق قوي دلوقتي ممكن ينزّل الإشارة تحت −100 dBm.`:`Margin is down to <b>${M} dB</b>. One deep shadow could now push the signal below −100 dBm.`];
- return['pr',l?`فاضل <b>${M} dB</b> بس. الصوت بيبدأ يقطّع لأن الموبايل بيصارع عشان يلقط.`:`Only <b>${M} dB</b> left. The voice starts breaking up as the receiver struggles.`]}
-const SAY={ex:['Hi Ahmed! I can hear you perfectly.','ألو يا أحمد! سامعك كويس جداً.'],gd:["Yeah, I'm walking home now.",'أيوه، أنا ماشي ناحية البيت.'],fr:["Sorry… you're a bit quiet.",'معلش… صوتك واطي شوية.'],pr:["H-hello? You're br…king up…",'ألو؟ صوتك… بيقطّع…'],
- drop:['Hello? Hello?! …It dropped.','ألو؟ ألو؟! …الخط فصل.'],srch:['No service… come on…','مفيش شبكة… يلا بقى…'],back:['Got signal again — calling back!','الشبكة رجعت، هكلمه تاني!']};
+ if(st.call!=='conn'&&m<0)return['drop',l?`الإشارة <b>${P} dBm</b> أقل من الـ sensitivity البالغة −100 dBm: حالة <b>outage</b>، وانقطع الاتصال.`:`Received power <b>${P} dBm</b> is below the −100 dBm sensitivity: <b>outage</b>, so the call drops.`];
+ if(st.call!=='conn')return['srch',l?`عادت الإشارة فوق −100 dBm (<b>${P} dBm</b>) والهاتف يعيد الاتصال بالشبكة. عند هذه المسافة تتوفر التغطية في <b>${pc}%</b> فقط من المواقع.`:`Back above −100 dBm (<b>${P} dBm</b>) and the phone is re-attaching. At this distance only <b>${pc}%</b> of locations have service.`];
+ if(s.s&&x>=Math.max(4,0.8*s.s)&&m<14)return['sl',l?`${s.blk[1]} في الطريق: الـ shadowing يضيف <b>${Xs} dB</b> من الفقد في هذا الموقع.`:`${s.blk[0]} in the way: shadowing adds <b>${Xs} dB</b> of extra loss right here.`];
+ if(s.s&&x<=-0.8*s.s&&d>r&&m>=0)return['sg',l?`موقع محظوظ: مسار مفتوح نحو ${site} يمنح كسباً في الـ shadowing قدره <b>${Xs} dB</b>، فتتوفر الخدمة بعد الـ cell edge.`:`Lucky spot: an open path towards the ${site} gives <b>${Xs} dB</b> of shadowing gain, so there is service beyond the mean cell edge.`];
+ if(Math.abs(d-r)<r*0.04&&r<s.max)return['edge',l?`هذا هو الـ <b>cell edge</b> المتوسط (${fmtDa(r)} عند ${fN(st.f)}): بعده تفقد أكثر من نصف المواقع التغطية.`:`This is the <b>mean cell edge</b> (${fmtD(r)} at ${fN(st.f)}): beyond it, more than half of locations are in outage.`];
+ if(m>=20)return['ex',l?`على بعد ${D} من ${site}: الإشارة <b>${P} dBm</b>، أي أعلى من الـ sensitivity بمقدار <b>${M} dB</b>. الشبكة كاملة والصوت HD.`:`${D} from the ${site}: received power <b>${P} dBm</b>, <b>${M} dB</b> above the −100 dBm sensitivity. Full bars, HD voice.`];
+ if(m>=10)return['gd',l?`الـ path loss يزداد <b>${(10*s.n).toFixed(0)} dB</b> كلما تضاعفت المسافة عشر مرات. ما زال الهامش <b>${M} dB</b> والاتصال مستقر.`:`Path loss grows by <b>${(10*s.n).toFixed(0)} dB</b> per decade of distance. Still <b>${M} dB</b> of margin, so the call is solid.`];
+ if(m>=3)return['fr',l?`انخفض الهامش إلى <b>${M} dB</b>. أي عائق كبير الآن قد يُنزل الإشارة تحت −100 dBm.`:`Margin is down to <b>${M} dB</b>. One deep shadow could now push the signal below −100 dBm.`];
+ return['pr',l?`تبقّى <b>${M} dB</b> فقط. بدأ الصوت يتقطع لأن المستقبل يجد صعوبة في التقاط الإشارة.`:`Only <b>${M} dB</b> left. The voice starts breaking up as the receiver struggles.`]}
+const SAY={ex:['Hi Ahmed! I can hear you perfectly.','مرحباً يا أحمد! أسمعك بوضوح تام.'],gd:["Yeah, I'm walking home now.",'نعم، أنا في طريقي إلى المنزل الآن.'],fr:["Sorry… you're a bit quiet.",'عذراً… صوتك منخفض قليلاً.'],pr:["H-hello? You're br…king up…",'مرحباً؟ صوتك… يتقطّع…'],
+ drop:['Hello? Hello?! …It dropped.','مرحباً؟ مرحباً؟! …انقطع الاتصال.'],srch:['No service… come on…','لا توجد شبكة… هيا…'],back:['Got signal again — calling back!','عادت الشبكة، سأعاود الاتصال!']};
 
 /* ---------- log ---------- */
 function logEv(e){const t=((performance.now()-st.t0)/1000);st.log.unshift({t,d:st.d,pr:Pr(st.d,st.f),e});st.log=st.log.slice(0,9);
@@ -413,59 +413,51 @@ $('#tries').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 /* ---------- main loop ---------- */
 const nar=$('#nar'),bub=$('#bub');let last=performance.now(),uiT=0;
-/* ---------- Ali's phone call (Egyptian Arabic, first person) ---------- */
-const ONES=['صفر','واحد','اتنين','تلاتة','أربعة','خمسة','ستة','سبعة','تمانية','تسعة','عشرة','حداشر','اتناشر','تلاتاشر','أربعتاشر','خمستاشر','ستاشر','سبعتاشر','تمنتاشر','تسعتاشر'];
-const TENS=['','','عشرين','تلاتين','أربعين','خمسين','ستين','سبعين','تمانين','تسعين'];
-const HUND=['','مية','ميتين','تلتمية','ربعمية','خمسمية','ستمية','سبعمية','تمنمية','تسعمية'];
-const THS=['','','','تلات','أربع','خمس','ست','سبع','تمن','تسع','عشر'];
-const w99=n=>n<20?ONES[n]:(n%10?ONES[n%10]+' و'+TENS[Math.floor(n/10)]:TENS[n/10]);
-function words(n){n=Math.round(Math.abs(n));if(n<100)return w99(n);if(n<1000){const h=Math.floor(n/100),r=n%100;return HUND[h]+(r?' و'+w99(r):'')}const t=Math.floor(n/1000),r=n%1000,T=t===1?'ألف':t===2?'ألفين':t<=10?THS[t]+' تلاف':w99(t)+' ألف';return T+(r?' و'+words(r):'')}
-const TERM={bs:['البيز ستيشن','الـ base station'],pl:['الباث لوس','الـ path loss'],sens:['السينسيتيفيتي','الـ sensitivity'],shad:['الشادووينج','الـ shadowing'],out:['الأوتيدج','الـ outage'],wp:['الوايرلس بروباجيشن','الـ wireless propagation'],fspl:['الفري سبيس باث لوس','الـ free-space path loss'],fm:['الفيد مارجين','الـ fade margin'],sc:['السمول سيل','الـ small cell'],das:['الداس','الـ DAS'],g5:['الفايف جي','الـ 5G'],itu:['معادلة الآي تي يو','معادلة الـ ITU'],edge:['الإيدج بتاع الخلية','الـ cell edge']};
-const FS={dbm:v=>(Math.round(v)<0?'سالب ':'')+words(v)+' دي بي إم',db:v=>words(v)+' ديسيبل',d:m=>words(Math.round(m/10)*10)+' متر',p:v=>words(v)+' في المية',t:k=>TERM[k][0]};
-const FC={dbm:v=>`<span class="ltr">${neg(Math.round(v))} dBm</span>`,db:v=>`<span class="ltr">${Math.round(Math.abs(v))} dB</span>`,d:m=>`<span class="ltr">${fmtD(Math.round(m/10)*10)}</span>`,p:v=>`<span class="ltr">${Math.round(v)}%</span>`,t:k=>TERM[k][1]};
+/* ---------- Ali's phone call (Modern Standard Arabic, English technical terms) ---------- */
+const FS={dbm:v=>(Math.round(v)<0?'سالب ':'')+Math.abs(Math.round(v))+' dBm',db:v=>Math.round(Math.abs(v))+' dB',d:m=>m>=1000?(m/1000).toFixed(1)+' كيلومتر':Math.round(m/10)*10+' متر'};
+const FC={dbm:v=>`<span class="ltr">${neg(Math.round(v))} dBm</span>`,db:v=>`<span class="ltr">${Math.round(Math.abs(v))} dB</span>`,d:m=>`<span class="ltr">${fmtD(m>=1000?m:Math.round(m/10)*10)}</span>`};
 const tour={on:false,i:0,busy:false,paused:false,mute:false,dropped:false,dropD:0,dropPr:0,dropX:0,prevCall:'conn',finish:null,hold:0,ac:null};
-const site=()=>st.sc===3?'sc':'bs';
+const siteName=()=>st.sc===3?'الـ small cell':'الـ base station';
 const BACK=(o,F)=>{if(!tour.dropped)return '';const gain=o.pr-tour.dropPr,dPL=PLm(tour.dropD,st.f)-PLm(o.d,st.f),dX=tour.dropX-o.x;
- return `ألو! أيوه يا أحمد، الصوت رجع أحسن أهو! شفت؟ أول ما رجعت ناحية ${F.t(site())} وبقيت على بعد ${F.d(o.d)}، الإشارة طلعت ${F.db(gain)} وبقت ${F.dbm(o.pr)}، يعني فوق ${F.t('sens')} بـ ${F.db(o.m)}. `+(dPL>=dX?`ومعظم ده لأن المسافة قلت، ف${F.t('pl')} قل حوالي ${F.db(dPL)}.`:`ومعظم ده لأني طلعت من ورا العوائق اللي كانت حاجبة الإشارة، يعني ${F.t('shad')} قل حوالي ${F.db(dX)}.`)};
+ return `مرحباً يا أحمد، عاد الصوت أوضح الآن! هل لاحظت؟ بمجرد أن عدت باتجاه ${siteName()} وأصبحت على بعد ${F.d(o.d)}، ارتفعت الإشارة بمقدار ${F.db(gain)} وأصبحت ${F.dbm(o.pr)}، أي أعلى من الـ sensitivity بمقدار ${F.db(o.m)}. `+(dPL>=dX?`ومعظم هذا التحسن سببه أن المسافة قلّت، فانخفض الـ path loss بنحو ${F.db(dPL)}.`:`ومعظم هذا التحسن سببه أنني خرجت من خلف العوائق التي كانت تحجب الإشارة، أي أن الـ shadowing انخفض بنحو ${F.db(dX)}.`)};
 const TOURS=[
- [{t:{at:10},s:(o,F)=>`ألو، أيوه يا أحمد! تخيل أنا في الريف دلوقتي، وجنبي ${F.t('bs')} على برج عالي، ومفيش حواليا غير غيطان. قلت أكلمك في مشروع ${F.t('wp')}. الإشارة عندي ${F.dbm(o.pr)}، يعني فل.`},
-  {t:{at:900},s:(o,F)=>`بص، ده بالظبط أول حاجة بدأنا بيها في البريزنتيشن: ${F.t('fspl')}. مفيش عوائق، فالإشارة بتخسر عشرين ديسيبل بس كل ما المسافة تتضرب في عشرة. وده اللي طابقناه مع ${F.t('itu')}، طلعت واحد وتسعين ونص ديسيبل عند كيلو بالظبط.`},
-  {t:{end:1},s:(o,F)=>`أنا دلوقتي بعدت ${F.d(o.d)} عن ${F.t('bs')}، والشبكة نزلت شرطة واحدة بس! الإشارة ${F.dbm(o.pr)}، لسه فوق ${F.t('sens')} بـ ${F.db(o.m)}. في الفضا المفتوح، البعد لوحده مش كفاية يقطع الخط. يلا أرجع.`,a:()=>turnBack()},
-  {t:{back:-1,d:2500},s:(o,F)=>`وأنا راجع، الإشارة بتعلى تاني بنفس الهدوء، دلوقتي ${F.dbm(o.pr)}. وعلى فكرة، لو كنت على ${F.t('g5')} في نفس المكان، كنت هبقى أقل بحوالي اتناشر ديسيبل، بس برضه شغال. يلا سلام يا أحمد!`,a:()=>stopWalk()}],
- [{t:{at:10},s:(o,F)=>`ألو، أيوه يا أحمد! أنا روّحت الحي عندنا، وقلت أكمل معاك كلام المشروع. أنا لسه جنب ${F.t('bs')}، والإشارة ${F.dbm(o.pr)}، ممتازة.`},
-  {t:{at:400},s:(o,F)=>`بص، هنا البيوت واطية والشجر كتير، فالبيئة دي الأُس إن بتاعها تلاتة، يعني الفقد بيزيد تلاتين ديسيبل كل ما المسافة تتضرب في عشرة. و${F.t('shad')} هنا سيجما بتاعته أربعة ديسيبل بس، عشان كده الإشارة بتنزل بهدوء.`},
-  {t:{m:8},v:.8,s:(o,F)=>`آه، حاسس إن صوتك بقى واطي. أنا كده بعدت عن ${F.t('bs')} قوي، بقيت على بعد ${F.d(o.d)}. ${F.t('pl')} هنا بقى حوالي ${F.db(PLm(o.d,st.f))}، والإشارة ${F.dbm(o.pr)}، يعني فاضل لي ${F.db(o.m)} بس قبل ${F.t('sens')}.`},
-  {t:{m:3},v:.6,chop:1,s:()=>`ألو… أحمد؟… صوتك… بيروح وييجي… ثانية واحدة…`},
-  {t:{drop:1},delay:1700,bad:1,s:(o,F)=>o.call==='conn'?`وصلت لآخر الطريق والخط لسه ماسك بالعافية. خليني أرجع ناحية البرج.`:`فصل الخط. طبيعي، الإشارة نزلت تحت ${F.dbm(-100)}، وده حد ${F.t('sens')} بتاع الموبايل، يعني ${F.t('out')}. `+(o.d<R50(st.f)?`وأنا لسه قبل ${F.t('edge')} اللي حسبناه عند ألف وتسعمية متر، يعني ${F.t('shad')} هو اللي قطعه هنا.`:`وأنا كده عديت ${F.t('edge')} اللي حسبناه عند ألف وتسعمية متر، فده متوقع.`)+` خليني أرجع ناحية البرج.`,a:()=>turnBack()},
+ [{t:{at:10},s:(o,F)=>`مرحباً يا أحمد! أنا الآن في الريف، وبجواري الـ base station على برج مرتفع، ولا يوجد حولي سوى الحقول. أردت أن أحدثك عن مشروع الـ wireless propagation. الإشارة عندي ${F.dbm(o.pr)}، أي ممتازة.`},
+  {t:{at:900},s:(o,F)=>`هذا بالضبط أول ما بدأنا به في الـ presentation: الـ free-space path loss. لا توجد عوائق، فالإشارة تخسر 20 dB فقط كلما تضاعفت المسافة عشر مرات. وقد تحققنا من ذلك بمعادلة الـ ITU، فكانت النتيجة 91.53 dB عند كيلومتر واحد تماماً.`},
+  {t:{end:1},s:(o,F)=>`ابتعدت الآن ${F.d(o.d)} عن الـ base station، ولم ينقص مؤشر الشبكة سوى خط واحد فقط! الإشارة ${F.dbm(o.pr)}، وما زالت أعلى من الـ sensitivity بمقدار ${F.db(o.m)}. ففي المساحات المفتوحة لا تكفي المسافة وحدها لقطع الاتصال. سأعود الآن.`,a:()=>turnBack()},
+  {t:{back:-1,d:2500},s:(o,F)=>`وأثناء عودتي ترتفع الإشارة مرة أخرى بالهدوء نفسه، وهي الآن ${F.dbm(o.pr)}. ولو كنت على 3.5 GHz، أي الـ 5G، في المكان نفسه، لكانت الإشارة أقل بنحو 11.8 dB، لكنها تظل كافية. مع السلامة يا أحمد!`,a:()=>stopWalk()}],
+ [{t:{at:10},s:(o,F)=>`مرحباً يا أحمد! عدت إلى الحي السكني، وأردت أن نكمل حديثنا عن المشروع. ما زلت بجوار الـ base station، والإشارة ${F.dbm(o.pr)}، أي ممتازة.`},
+  {t:{at:400},s:(o,F)=>`انظر، المنازل هنا منخفضة والأشجار كثيرة، لذلك تكون قيمة n في هذه البيئة 3، أي أن الفقد يزداد 30 dB كلما تضاعفت المسافة عشر مرات. أما الـ shadowing فانحرافه المعياري 4 dB فقط، ولهذا تنخفض الإشارة بهدوء.`},
+  {t:{m:8},v:.8,s:(o,F)=>`أشعر أن صوتك أصبح منخفضاً. لقد ابتعدت كثيراً عن الـ base station، فأنا الآن على بعد ${F.d(o.d)}. الـ path loss هنا وصل إلى نحو ${F.db(PLm(o.d,st.f))}، والإشارة ${F.dbm(o.pr)}، أي لم يتبق لي سوى ${F.db(o.m)} قبل الـ sensitivity.`},
+  {t:{m:3},v:.6,chop:1,s:()=>`مرحباً… أحمد؟… صوتك… ينقطع… لحظة واحدة…`},
+  {t:{drop:1},delay:1700,bad:1,s:(o,F)=>o.call==='conn'?`وصلت إلى نهاية الطريق وما زال الاتصال قائماً بصعوبة. سأعود باتجاه الـ base station.`:`انقطع الاتصال. هذا طبيعي، فقد انخفضت الإشارة إلى أقل من ${F.dbm(-100)}، وهي حد الـ sensitivity للهاتف، أي حالة outage. `+(o.d<R50(st.f)?`وما زلت قبل الـ cell edge الذي حسبناه عند نحو 1900 متر، فالـ shadowing هو ما قطع الاتصال هنا.`:`وقد تجاوزت الـ cell edge الذي حسبناه عند نحو 1900 متر، وهذا متوقع.`)+` سأعود باتجاه الـ base station.`,a:()=>turnBack()},
   {t:{conn:1},delay:900,s:BACK},
-  {t:{back:15},s:(o,F)=>`ونفس الطريق ده لو كنا على ${F.t('g5')}، تلاتة ونص جيجا، ${F.t('edge')} كان هيبقى عند سبعمية وخمسة وسبعين متر بس بدل ألفين. عشان كده الشركات بتغطي الأحياء بتسعمية ميجا الأول. يلا سلام يا أحمد!`,a:()=>stopWalk()}],
- [{t:{at:10},s:(o,F)=>`ألو، أيوه يا أحمد! أنا ماشي في وسط البلد، وقلت أكلمك في مشروع ${F.t('wp')}. الشبكة عندي فل، لأني واقف جنب ${F.t('bs')} اللي فوق العمارة دي على طول، والإشارة حوالي ${F.dbm(o.pr)}.`},
-  {t:{at:200},s:(o,F)=>`فاكر في البريزنتيشن قلنا إن ${F.t('pl')} بيزيد مع المسافة: عشرة في إن في لوج المسافة؟ هنا في المدينة إن بتساوي تلاتة ونص، يعني كل ما المسافة تتضرب في عشرة، الإشارة بتخسر خمسة وتلاتين ديسيبل. وكمان العماير بتعمل ${F.t('shad')} قوي، سيجما تمانية ديسيبل.`},
-  {t:{m:8},v:.8,s:(o,F)=>`آه، الصوت عندك بدأ يضعف؟ أيوه، أنا كده بعدت عن ${F.t('bs')}. أنا دلوقتي على بعد ${F.d(o.d)}، والإشارة نزلت لـ ${F.dbm(o.pr)}، يعني فاضل لي ${F.db(o.m)} بس قبل ${F.t('sens')} بتاعة الموبايل.`+(o.x>3?` وكمان فيه عمارة عالية بيني وبين البرج، ${F.t('shad')} واخد مني ${F.db(o.x)} زيادة.`:'')},
-  {t:{m:3},v:.6,chop:1,s:()=>`ألو… أحمد… إنت سامعني؟… الصوت… بيقطّع… استنى…`},
-  {t:{drop:1},delay:1700,bad:1,s:(o,F)=>o.call==='conn'?`وصلت لآخر الشارع والخط لسه ماسك بالعافية. خليني أرجع ناحية البرج.`:`فصل الخط. طبيعي، الإشارة نزلت تحت ${F.dbm(-100)}، أقل من ${F.t('sens')} بتاعة الموبايل، ودي الحالة اللي سميناها ${F.t('out')} في المشروع. `+(o.d<R50(st.f)?`وده حصل على بعد ${F.d(o.d)} بس، قبل ${F.t('edge')} اللي حسبناه عند ستمية وخمسين متر، بسبب ${F.t('shad')} من العماير.`:`وده بعد ${F.t('edge')} اللي حسبناه عند ستمية وخمسين متر، فمتوقع.`)+` خليني أرجع ناحية البرج تاني.`,a:()=>turnBack()},
+  {t:{back:15},s:(o,F)=>`ولو سرنا في الطريق نفسه على 3.5 GHz، أي الـ 5G، لكان الـ cell edge عند 775 متراً فقط بدلاً من نحو 2000 متر. لهذا تغطي الشركات الأحياء السكنية بتردد 900 MHz أولاً. مع السلامة يا أحمد!`,a:()=>stopWalk()}],
+ [{t:{at:10},s:(o,F)=>`مرحباً يا أحمد! أنا الآن أسير في وسط المدينة، وأردت أن أحدثك عن مشروع الـ wireless propagation. الإشارة عندي ممتازة لأنني أقف بجوار الـ base station المثبتة فوق هذا المبنى، وقيمتها الآن ${F.dbm(o.pr)}.`},
+  {t:{at:200},s:(o,F)=>`هل تذكر ما عرضناه في الـ presentation؟ الـ path loss يزداد مع المسافة وفق المعادلة 10 n log d. وفي المدينة تكون n تساوي 3.5، أي أن الإشارة تخسر 35 dB كلما تضاعفت المسافة عشر مرات. كما أن المباني تسبب shadowing قوياً بانحراف معياري قدره 8 dB.`},
+  {t:{m:8},v:.8,s:(o,F)=>`يبدو أن صوتي بدأ يضعف عندك. نعم، لقد ابتعدت عن الـ base station. أنا الآن على بعد ${F.d(o.d)}، والإشارة انخفضت إلى ${F.dbm(o.pr)}، أي أنه لم يتبق لي سوى ${F.db(o.m)} فوق الـ sensitivity الخاصة بالهاتف.`+(o.x>3?` كما يوجد مبنى مرتفع بيني وبين الـ base station، والـ shadowing يضيف ${F.db(o.x)} من الفقد.`:'')},
+  {t:{m:3},v:.6,chop:1,s:()=>`مرحباً… أحمد… هل تسمعني؟… الصوت… يتقطع… انتظر…`},
+  {t:{drop:1},delay:1700,bad:1,s:(o,F)=>o.call==='conn'?`وصلت إلى نهاية الشارع وما زال الاتصال قائماً بصعوبة. سأعود باتجاه الـ base station.`:`انقطع الاتصال. هذا متوقع، فقد انخفضت الإشارة إلى أقل من ${F.dbm(-100)}، وهي الـ sensitivity الخاصة بالهاتف، وهذه هي الحالة التي أسميناها outage في المشروع. `+(o.d<R50(st.f)?`وقد حدث ذلك على بعد ${F.d(o.d)} فقط، قبل الـ cell edge الذي حسبناه عند 650 متراً، بسبب الـ shadowing الناتج عن المباني.`:`وقد حدث ذلك بعد الـ cell edge الذي حسبناه عند 650 متراً، وهذا متوقع.`)+` سأعود باتجاه الـ base station.`,a:()=>turnBack()},
   {t:{conn:1},delay:900,s:BACK},
-  {t:{back:15},s:(o,F)=>`عشان كده في المشروع قلنا إننا ما نصممش الشبكة على المتوسط. عشان نضمن تسعين في المية تغطية عند ${F.t('edge')} في المدينة، محتاجين ${F.t('fm')} حوالي عشرة ديسيبل. ولو كنت على ${F.t('g5')}، تلاتة ونص جيجا، كان الخط هيفصل بدري، عند حوالي تلتمية متر، لأن الفقد أعلى بحوالي اتناشر ديسيبل. ماشي يا أحمد، هكلمك لما أوصل. سلام!`,a:()=>stopWalk()}],
- [{t:{at:10},s:(o,F)=>`ألو، أيوه يا أحمد! أنا في المول دلوقتي. هنا مفيش برج، فيه ${F.t('sc')} متركب في السقف فوقي. الإشارة ${F.dbm(o.pr)}.`},
-  {t:{at:45},s:(o,F)=>`جوه المباني الوضع مختلف خالص. الحيطان والفتارين والأعمدة بتخلي الأُس إن يساوي أربعة، يعني الفقد بيزيد أربعين ديسيبل كل ما المسافة تتضرب في عشرة. و${F.t('shad')} هنا أقوى حاجة، سيجما عشرة ديسيبل.`},
-  {t:{m:8},v:.8,s:(o,F)=>`آه، الصوت بدأ يقطع. أنا بعدت عن ${F.t('sc')} ودخلت ورا كذا حيطة. أنا على بعد ${F.d(o.d)} بس، والإشارة ${F.dbm(o.pr)}.`},
-  {t:{m:3},v:.6,chop:1,s:()=>`ألو… أحمد… الحيطان… واكلة… الشبكة…`},
-  {t:{drop:1},delay:1700,bad:1,s:(o,F)=>o.call==='conn'?`وصلت لآخر المول والخط لسه ماسك بالعافية. خليني أرجع.`:`فصل. جوه المول، حيطة خرسانة واحدة ممكن تاخد أكتر من عشرة ديسيبل، والإشارة نزلت تحت ${F.dbm(-100)} على بعد ${F.d(o.d)} بس. خليني أرجع ناحية ${F.t('sc')}.`,a:()=>turnBack()},
+  {t:{back:15},s:(o,F)=>`لهذا قلنا في المشروع إننا لا نصمم الشبكة على أساس القيمة المتوسطة. فلكي نضمن تغطية بنسبة 90% عند الـ cell edge في المدينة، نحتاج إلى fade margin يقارب 10 dB. ولو كنت على 3.5 GHz، أي الـ 5G، لانقطع الاتصال مبكراً عند نحو 300 متر، لأن الفقد أعلى بنحو 11.8 dB. حسناً يا أحمد، سأتصل بك عندما أصل. مع السلامة!`,a:()=>stopWalk()}],
+ [{t:{at:10},s:(o,F)=>`مرحباً يا أحمد! أنا الآن داخل المركز التجاري. لا يوجد هنا برج، بل توجد small cell مثبتة في السقف فوقي. الإشارة ${F.dbm(o.pr)}.`},
+  {t:{at:45},s:(o,F)=>`داخل المباني يختلف الوضع تماماً، فالجدران والواجهات الزجاجية والأعمدة تجعل قيمة n تساوي 4، أي أن الفقد يزداد 40 dB كلما تضاعفت المسافة عشر مرات. والـ shadowing هنا هو الأقوى، بانحراف معياري قدره 10 dB.`},
+  {t:{m:8},v:.8,s:(o,F)=>`بدأ الصوت يتقطع. لقد ابتعدت عن الـ small cell ومررت خلف عدة جدران. أنا على بعد ${F.d(o.d)} فقط، والإشارة ${F.dbm(o.pr)}.`},
+  {t:{m:3},v:.6,chop:1,s:()=>`مرحباً… أحمد… الجدران… تضعف… الإشارة…`},
+  {t:{drop:1},delay:1700,bad:1,s:(o,F)=>o.call==='conn'?`وصلت إلى نهاية المركز وما زال الاتصال قائماً بصعوبة. سأعود.`:`انقطع الاتصال. داخل المركز التجاري، يمكن لجدار خرساني واحد أن يضيف أكثر من 10 dB من الفقد، وقد انخفضت الإشارة إلى أقل من ${F.dbm(-100)} على بعد ${F.d(o.d)} فقط. سأعود باتجاه الـ small cell.`,a:()=>turnBack()},
   {t:{conn:1},delay:900,s:BACK},
-  {t:{back:15},s:(o,F)=>`عشان كده المولات والمطارات والمستشفيات بيتركب فيها ${F.t('sc')} كتير، أو نظام هوائيات موزعة اسمه ${F.t('das')}. وده آخر سيناريو في المشروع. يلا سلام يا أحمد!`,a:()=>stopWalk()}]];
+  {t:{back:15},s:(o,F)=>`لهذا تُركَّب في المراكز التجارية والمطارات والمستشفيات small cells كثيرة، أو نظام هوائيات موزع يُعرف بالـ DAS. وهذا آخر سيناريو في المشروع. مع السلامة يا أحمد!`,a:()=>stopWalk()}]];
 function turnBack(){st.dir=-1;$('#dir').textContent='Walk away'}
 function stopWalk(){st.play=false;tour.stopAfter=true}
-/* phone tones (Egyptian busy tone is 425 Hz) */
 function tone(seq){try{const ac=tour.ac;if(!ac)return;let t=ac.currentTime+0.05;for(const [f,on,off] of seq){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.02);g.gain.setValueAtTime(0.12,t+on-0.03);g.gain.linearRampToValueAtTime(0,t+on);o.start(t);o.stop(t+on+0.02);t+=on+off}}catch(e){}}
 let VOICES=[];
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function pickVoices(){const stat=$('#tstat');if(!('speechSynthesis' in window)){stat.textContent='المتصفح ده مش بيدعم الصوت، الكلام هيظهر مكتوب بس.';return}
- const sc=v=>(/ar[-_]EG/i.test(v.lang)?4:0)+(/shakir/i.test(v.name)?3:/salma|hoda/i.test(v.name)?1:0)+(/natural|online|neural/i.test(v.name)?2:0)+(/hamed|majed|maged|naayf|fahed|tarik/i.test(v.name)?1:0);
+function pickVoices(){const stat=$('#tstat');if(!('speechSynthesis' in window)){stat.textContent='هذا المتصفح لا يدعم الصوت، لذلك سيظهر الكلام مكتوباً فقط.';return}
+ const sc=v=>(/natural|online|neural/i.test(v.name)?3:0)+(/shakir|hamed|majed|maged|naayf|fahed|omar|taim|moaz|rami|bassel|jamal|tarik|hamdan|saleh/i.test(v.name)?2:0)+(/ar[-_](SA|EG|AE)/i.test(v.lang)?1:0);
  VOICES=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang)).sort((a,b)=>sc(b)-sc(a));
  const sel=$('#tvoice');let keep=sel.value;if(!keep){try{keep=localStorage.getItem('walkVoice')||''}catch(e){}}
- sel.innerHTML=VOICES.map(v=>`<option value="${escH(v.name)}">${escH(v.name)} · ${escH(v.lang)}</option>`).join('')+`<option value="__none">من غير صوت · الكلام مكتوب بس</option>`;
+ sel.innerHTML=VOICES.map(v=>`<option value="${escH(v.name)}">${escH(v.name)} · ${escH(v.lang)}</option>`).join('')+`<option value="__none">بدون صوت · نص مكتوب فقط</option>`;
  if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep;
- stat.textContent=!VOICES.length?'مفيش صوت عربي على الجهاز ده، فكلام علي هيظهر مكتوب بس. للصوت المصري افتح الموقع من متصفح Microsoft Edge.':VOICES.some(v=>/ar[-_]EG/i.test(v.lang))?'صوت مصري جاهز. شاكر هو الأقرب لصوت علي.':'الصوت المتاح عربي بس مش مصري. لصوت مصري طبيعي افتح الموقع من Microsoft Edge.'}
+ stat.textContent=VOICES.length?'الصوت جاهز.':'لا يوجد صوت عربي على هذا الجهاز، لذلك سيظهر كلام علي مكتوباً فقط. للحصول على صوت طبيعي افتح الموقع من متصفح Microsoft Edge.'}
 const voiceSel=()=>{const n=$('#tvoice').value;if(n==='__none')return null;return VOICES.find(v=>v.name===n)||VOICES[0]||null};
 function showBub(t,bad){bub.textContent=t;bub.dir='rtl';bub.classList.add('ar');bub.classList.toggle('bad',!!bad)}
 function say(text,opt,done){let fin=false,i=0,timer=null;const parts=(opt.chop?text.split('…'):(text.match(/[^.!؟?]+[.!؟?]*/g)||[text])).map(x=>x.trim()).filter(Boolean);
@@ -477,12 +469,12 @@ function say(text,opt,done){let fin=false,i=0,timer=null;const parts=(opt.chop?t
   timer=setInterval(()=>{if(!tour.paused)left-=100;if(left<=0)go()},100)};
  try{speechSynthesis.cancel()}catch(e){}next()}
 function snap(){const d=st.d,pr=Pr(d,st.f);return{d,pr,m:pr-PMIN,x:Xat(d),call:st.call}}
+const PHN='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 function speakStep(step){const run=()=>{if(!tour.on)return;const o=snap(),sp=step.s(o,FS),cap=step.s(o,FC);
   if(!sp){tour.busy=false;if(step.a)step.a();if(!tour.stopAfter&&!tour.paused)st.play=true;return}
-  nar.className='nar tour';nar.dir='rtl';nar.innerHTML=`<div class="hd">${PHN}<span>علي بيكلم أحمد · ${SC[st.sc].ar}</span></div>${cap}`;
+  nar.className='nar tour';nar.dir='rtl';nar.innerHTML=`<div class="hd">${PHN}<span>علي يتحدث مع أحمد · ${SC[st.sc].ar}</span></div>${cap}`;
   say(sp,{v:step.v,chop:step.chop,bad:step.bad},()=>{tour.busy=false;if(!tour.on)return;if(step.a)step.a();if(!tour.stopAfter&&!tour.paused)st.play=true;$('#play').textContent=tour.paused?'Play':'Pause'})};
  tour.busy=true;st.play=false;if(step.delay)setTimeout(run,step.delay);else run()}
-const PHN='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 function tourTick(){if(tour.busy||tour.paused||!tour.on)return;const steps=TOURS[st.sc],step=steps[tour.i];if(!step){endTour();return}
  const t=step.t,max=SC[st.sc].max,out=st.dir>0,end=out&&st.d>=max-0.5,m=Pr(st.d,st.f)-PMIN;let go=false;
  if(t.at!==undefined)go=out&&(st.d>=t.at||end);
@@ -496,7 +488,7 @@ function tourWatch(){if(!tour.on)return;
  if(st.call!=='conn'&&tour.prevCall==='conn'){if(!tour.dropped){tour.dropped=true;tour.dropD=st.d;tour.dropPr=Pr(st.d,st.f);tour.dropX=Xat(st.d)}tone([[425,.35,.35],[425,.35,.35],[425,.35,.35]])}
  if(st.call==='conn'&&tour.prevCall!=='conn')tone([[440,.12,.08],[620,.16,0]]);
  tour.prevCall=st.call;tourTick()}
-function tourBtnState(){const b=$('#tourBtn');b.setAttribute('aria-pressed',tour.on);b.querySelector('span').textContent=tour.on?'إنهاء المكالمة':'اسمع علي بيشرح المشروع';$('#tnext').disabled=!tour.on}
+function tourBtnState(){const b=$('#tourBtn');b.setAttribute('aria-pressed',tour.on);b.querySelector('span').textContent=tour.on?'إنهاء المكالمة':'استمع إلى شرح علي للمشروع';$('#tnext').disabled=!tour.on}
 function endTour(){tour.on=false;tour.busy=false;tour.hold=performance.now()+8000;st.bk='';tourBtnState()}
 function stopTour(){if(!tour.on&&!tour.busy)return;tour.on=false;tour.busy=false;tour.paused=false;try{speechSynthesis.cancel()}catch(e){}if(tour.finish)tour.finish();nar.className='nar';st.nk='';st.bk='';tourBtnState()}
 function startTour(){pickVoices();try{speechSynthesis.cancel()}catch(e){}
@@ -507,7 +499,7 @@ function startTour(){pickVoices();try{speechSynthesis.cancel()}catch(e){}
 function syncFreq(){for(const x of $('#freq').querySelectorAll('button'))x.setAttribute('aria-pressed',+x.dataset.f===st.f)}
 $('#tourBtn').addEventListener('click',()=>{tour.on?stopTour():startTour()});
 $('#tnext').addEventListener('click',()=>{if(tour.finish){try{speechSynthesis.cancel()}catch(e){}tour.finish()}});
-$('#tmute').addEventListener('click',e=>{tour.mute=!tour.mute;e.currentTarget.setAttribute('aria-pressed',tour.mute);e.currentTarget.textContent=tour.mute?'شغّل الصوت':'كتم الصوت';if(tour.mute){try{speechSynthesis.cancel()}catch(err){}}});
+$('#tmute').addEventListener('click',e=>{tour.mute=!tour.mute;e.currentTarget.setAttribute('aria-pressed',tour.mute);e.currentTarget.textContent=tour.mute?'تشغيل الصوت':'كتم الصوت';if(tour.mute){try{speechSynthesis.cancel()}catch(err){}}});
 $('#tvoice').addEventListener('change',e=>{try{localStorage.setItem('walkVoice',e.target.value)}catch(err){}});
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=pickVoices;
 pickVoices();
